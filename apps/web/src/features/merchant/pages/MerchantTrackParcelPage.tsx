@@ -1,6 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import {
+  MERCHANT_DELIVERY_TIMELINE_STATUSES,
+  MERCHANT_ORDER_STATUS_LABELS,
+  type MerchantOrderStatus,
+} from '../order-status'
 import {
   ArrowLeft,
   CalendarDays,
@@ -18,13 +23,7 @@ import {
 import { apiRequest } from '../../../api/client'
 import styles from './MerchantTrackParcelPage.module.css'
 
-type TrackingStatus =
-  | 'AWAITING_PICKUP'
-  | 'PICKED_UP'
-  | 'IN_TRANSIT'
-  | 'OUT_FOR_DELIVERY'
-  | 'DELIVERED'
-  | 'DELIVERY_FAILED'
+type TrackingStatus = MerchantOrderStatus
 
 interface MerchantOrderDetail {
   id: string
@@ -63,15 +62,6 @@ interface MerchantOrdersPage {
   total: number
 }
 
-const statusLabels: Record<TrackingStatus, string> = {
-  AWAITING_PICKUP: 'Awaiting pickup',
-  PICKED_UP: 'Picked up',
-  IN_TRANSIT: 'In transit',
-  OUT_FOR_DELIVERY: 'Out for delivery',
-  DELIVERED: 'Delivered',
-  DELIVERY_FAILED: 'Delivery failed',
-}
-
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('en-GB', {
     dateStyle: 'medium',
@@ -91,20 +81,59 @@ function formatSizeWeight(order: MerchantOrderDetail) {
   return `${size} · ${order.weightKg ?? '-'} kg`
 }
 
-function timelineLabel(status: string) {
-  const labels: Record<string, string> = {
-    CREATED: 'Created',
-    PENDING: 'Created',
-    ASSIGNED: 'Created',
-    AWAITING_PICKUP: 'Created',
-    PICKED_UP: 'Picked up',
-    IN_TRANSIT: 'In transit',
-    OUT_FOR_DELIVERY: 'Out for delivery',
-    DELIVERED: 'Delivered',
-    FAILED: 'Delivery failed',
-    DELIVERY_FAILED: 'Delivery failed',
+function timelineStatus(status: string): MerchantOrderStatus | null {
+  switch (status) {
+    case 'CREATED':
+    case 'PENDING':
+    case 'ASSIGNED':
+    case 'AWAITING_PICKUP':
+      return 'AWAITING_PICKUP'
+    case 'PICKED_UP':
+      return 'PICKED_UP'
+    case 'IN_TRANSIT':
+      return 'IN_TRANSIT'
+    case 'OUT_FOR_DELIVERY':
+      return 'OUT_FOR_DELIVERY'
+    case 'DELIVERED':
+      return 'DELIVERED'
+    case 'FAILED':
+    case 'DELIVERY_FAILED':
+      return 'DELIVERY_FAILED'
+    default:
+      return null
   }
-  return labels[status] ?? status
+}
+
+function getDeliveryTimeline(order: MerchantOrderDetail) {
+  const eventsByStatus = new Map<
+    MerchantOrderStatus,
+    MerchantOrderDetail['timeline'][number]
+  >()
+  for (const event of order.timeline) {
+    const status = timelineStatus(event.status)
+    if (status) eventsByStatus.set(status, event)
+  }
+
+  const failed = order.status === 'DELIVERY_FAILED'
+  const statuses: MerchantOrderStatus[] = failed
+    ? [...MERCHANT_DELIVERY_TIMELINE_STATUSES.slice(0, -1), 'DELIVERY_FAILED']
+    : [...MERCHANT_DELIVERY_TIMELINE_STATUSES]
+  const targetIndex = failed ? statuses.length - 1 : statuses.indexOf(order.status)
+
+  return statuses.map((status, index) => ({
+    status,
+    event: eventsByStatus.get(status),
+    occurredAt:
+      eventsByStatus.get(status)?.createdAt ??
+      (status === order.status
+        ? order.updatedAt
+        : status === 'AWAITING_PICKUP'
+          ? order.createdAt
+          : null),
+    isFailed: status === 'DELIVERY_FAILED',
+    isPending: index > targetIndex,
+    isComplete: index <= targetIndex && status !== 'DELIVERY_FAILED',
+  }))
 }
 
 export default function MerchantTrackParcelPage() {
@@ -117,6 +146,29 @@ export default function MerchantTrackParcelPage() {
   const [loading, setLoading] = useState(Boolean(trackingNumber))
   const [notFound, setNotFound] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [toastVisible, setToastVisible] = useState(false)
+  const toastFadeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const toastDismissTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const showToast = (message: string) => {
+    if (toastFadeTimeout.current) clearTimeout(toastFadeTimeout.current)
+    if (toastDismissTimeout.current) clearTimeout(toastDismissTimeout.current)
+
+    setToast(message)
+    setToastVisible(true)
+    toastFadeTimeout.current = setTimeout(() => setToastVisible(false), 2600)
+    toastDismissTimeout.current = setTimeout(() => {
+      setToast(null)
+      setToastVisible(false)
+      toastFadeTimeout.current = null
+      toastDismissTimeout.current = null
+    }, 3000)
+  }
+
+  useEffect(() => () => {
+    if (toastFadeTimeout.current) clearTimeout(toastFadeTimeout.current)
+    if (toastDismissTimeout.current) clearTimeout(toastDismissTimeout.current)
+  }, [])
 
   const loadTracking = async (number: string) => {
     setLoading(true)
@@ -195,14 +247,55 @@ export default function MerchantTrackParcelPage() {
     }
   }
 
+  const createBuyerTrackingLink = async () => {
+    if (!order) throw new Error('No parcel is selected')
+    const result = await apiRequest<{ token: string }>(
+      `/merchant/track/${encodeURIComponent(order.trackingNumber)}/share-token`,
+    )
+    if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(result.token)) {
+      throw new Error('The server returned an invalid buyer link')
+    }
+    const url = new URL('/buyer-tracking', window.location.origin)
+    url.searchParams.set('shareToken', result.token)
+    return url.toString()
+  }
+
   const copyTrackingLink = async () => {
-    if (!order) return
-    const link = `${window.location.origin}/merchant/track/${order.trackingNumber}`
     try {
-      await navigator.clipboard.writeText(link)
-      setToast('Tracking link copied')
+      await navigator.clipboard.writeText(await createBuyerTrackingLink())
+      showToast('Tracking link copied')
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : 'Unable to copy tracking link',
+      )
+    }
+  }
+
+  const openBuyerView = async () => {
+    if (!order) return
+    const buyerWindow = window.open('about:blank', '_blank')
+    if (!buyerWindow) {
+      showToast('Allow pop-ups to open Buyer view')
+      return
+    }
+    buyerWindow.opener = null
+    try {
+      buyerWindow.location.replace(await createBuyerTrackingLink())
+    } catch (error) {
+      buyerWindow.close()
+      showToast(
+        error instanceof Error ? error.message : 'Unable to open Buyer view',
+      )
+    }
+  }
+
+  const copyTrackingNumber = async () => {
+    if (!order) return
+    try {
+      await navigator.clipboard.writeText(order.trackingNumber)
+      showToast('Tracking number copied')
     } catch {
-      setToast('Unable to copy tracking link')
+      showToast('Unable to copy tracking number')
     }
   }
 
@@ -215,6 +308,7 @@ export default function MerchantTrackParcelPage() {
     if (order.status === 'PICKED_UP') return 'Your parcel has been picked up.'
     return 'Your parcel is awaiting pickup.'
   }, [order])
+  const deliveryTimeline = order ? getDeliveryTimeline(order) : []
 
   if (!trackingNumber) {
     return (
@@ -258,7 +352,7 @@ export default function MerchantTrackParcelPage() {
                 <small>{item.recipient} · {item.reference}</small>
               </span>
               <span className={`${styles.statusBadge} ${item.status === 'DELIVERY_FAILED' ? styles.statusBadgeFailed : item.status === 'DELIVERED' ? styles.statusBadgeDelivered : ''}`}>
-                {statusLabels[item.status]}
+                {MERCHANT_ORDER_STATUS_LABELS[item.status]}
               </span>
               <ChevronRight size={15} />
             </button>
@@ -311,7 +405,7 @@ export default function MerchantTrackParcelPage() {
             <Copy size={13} />
             Copy tracking link
           </button>
-          <button type="button" className={styles.outlineButton} onClick={() => window.open(`/merchant/track/${order.trackingNumber}`, '_blank')}>
+          <button type="button" className={styles.outlineButton} onClick={openBuyerView}>
             Buyer view
             <ExternalLink size={12} />
           </button>
@@ -324,7 +418,7 @@ export default function MerchantTrackParcelPage() {
             <span className={styles.trackingLabel}>Tracking number</span>
             <div className={styles.trackingNumberRow}>
               <strong>{order.trackingNumber}</strong>
-              <button type="button" className={styles.copyIcon} aria-label="Copy tracking number" onClick={() => void copyTrackingLink()}>
+              <button type="button" className={styles.copyIcon} aria-label="Copy tracking number" onClick={() => void copyTrackingNumber()}>
                 <Copy size={12} />
               </button>
               <span className={styles.orderRef}>Order ref: {order.reference}</span>
@@ -332,7 +426,7 @@ export default function MerchantTrackParcelPage() {
           </div>
           <span className={`${styles.statusBadge} ${order.status === 'DELIVERED' ? styles.statusBadgeDelivered : order.status === 'DELIVERY_FAILED' ? styles.statusBadgeFailed : ''}`}>
             <Truck size={13} />
-            {statusLabels[order.status]}
+            {MERCHANT_ORDER_STATUS_LABELS[order.status]}
           </span>
         </div>
 
@@ -363,27 +457,21 @@ export default function MerchantTrackParcelPage() {
         <section className={styles.timelineCard}>
           <h2 className={styles.sectionTitle}><Clock3 size={14} />Delivery timeline</h2>
           <ol className={styles.timeline}>
-            {order.timeline.length > 0 ? order.timeline.map((event) => {
-              const failed = event.status === 'FAILED' || event.status === 'DELIVERY_FAILED'
-              return (
-                <li key={`${event.status}-${event.createdAt}`} className={`${styles.timelineItem} ${failed ? styles.timelineItemFailed : styles.timelineItemComplete}`}>
-                  <span className={styles.timelineIcon}>{failed ? <X size={10} /> : <Check size={10} />}</span>
-                  <div className={styles.timelineCopy}>
-                    <strong>{timelineLabel(event.status)}</strong>
-                    <span>{formatDate(event.createdAt)}</span>
-                    {event.note && <span>{event.note}</span>}
-                  </div>
-                </li>
-              )
-            }) : (
-              <li className={`${styles.timelineItem} ${styles.timelineItemComplete}`}>
-                <span className={styles.timelineIcon}><Check size={10} /></span>
+            {deliveryTimeline.map((step) => (
+              <li
+                key={step.status}
+                className={`${styles.timelineItem} ${step.isFailed ? styles.timelineItemFailed : step.isPending ? styles.timelineItemPending : styles.timelineItemComplete}`}
+              >
+                <span className={styles.timelineIcon}>
+                  {step.isFailed ? <X size={10} /> : step.isComplete ? <Check size={10} /> : null}
+                </span>
                 <div className={styles.timelineCopy}>
-                  <strong>{statusLabels[order.status]}</strong>
-                  <span>{formatDate(order.createdAt)}</span>
+                  <strong>{MERCHANT_ORDER_STATUS_LABELS[step.status]}</strong>
+                  {step.occurredAt && <span>{formatDate(step.occurredAt)}</span>}
+                  {step.event?.note && <span>{step.event.note}</span>}
                 </div>
               </li>
-            )}
+            ))}
           </ol>
         </section>
 
@@ -405,7 +493,7 @@ export default function MerchantTrackParcelPage() {
         </section>
       </div>
 
-      {toast && <div className={styles.toast} role="status">{toast}</div>}
+      {toast && <div className={`${styles.toast} ${toastVisible ? styles.toastVisible : styles.toastFading}`} role="status">{toast}</div>}
     </div>
   )
 }

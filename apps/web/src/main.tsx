@@ -16,6 +16,7 @@ import { CustomerLayout } from './features/customer/components/CustomerLayout.ts
 import { SettingsPage } from './features/customer/pages/SettingsPage.tsx'
 import { AddressBookPage } from './features/customer/pages/AddressBookPage.tsx'
 import { PublicTrackingPage } from './features/customer/pages/PublicTrackingPage.tsx'
+import { BuyerTrackingPage } from './features/customer/pages/BuyerTrackingPage.tsx'
 import { CustomerTrackingPage } from './features/customer/pages/CustomerTrackingPage.tsx'
 import { DeliveryHistoryPage } from './features/customer/pages/DeliveryHistoryPage.tsx'
 import { RequireRole } from './app/auth/RequireRole.tsx'
@@ -56,6 +57,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/" element={<LoginPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/track" element={<PublicTrackingPage />} />
+            <Route path="/buyer-tracking" element={<BuyerTrackingPage />} />
             <Route
               path="/customer/deliveries"
               element={

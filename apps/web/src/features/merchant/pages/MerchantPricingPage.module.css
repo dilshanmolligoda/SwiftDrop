@@ -77,6 +77,11 @@
   color: #fff;
 }
 
+.primaryButton:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
 .iconButton {
   width: 34px;
   height: 34px;
@@ -143,13 +148,14 @@
 }
 
 .historyCard {
-  overflow: hidden;
+  overflow: visible;
   padding: 19px 20px 15px;
 }
 
 .cardHeader {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
@@ -170,13 +176,21 @@
   font-size: 9px;
 }
 
+.rangeControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .periodSelect {
   position: relative;
+  width: 180px;
   height: 36px;
+  flex: 0 0 180px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 9px;
+  padding: 0;
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   background: #fff;
@@ -184,14 +198,104 @@
   font-size: 11px;
 }
 
+.periodSelect > svg {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.periodSelect > svg:first-child {
+  left: 9px;
+}
+
+.periodSelect > svg:last-child {
+  right: 9px;
+}
+
 .periodSelect select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   appearance: none;
   border: 0;
   outline: 0;
   background: transparent;
   color: #34425b;
   font: inherit;
+  padding: 0 28px 0 30px;
   cursor: pointer;
+}
+
+.dateRangePicker {
+  position: relative;
+  z-index: 5;
+}
+
+.dateRangeTrigger {
+  width: 248px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+  color: #34425b;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dateRangeTrigger > span {
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dateRangePopover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgb(15 23 42 / 12%);
+}
+
+.dateRangeField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: #718099;
+  font-size: 12px;
+}
+
+.dateRangeField input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #dfe5ee;
+  border-radius: 7px;
+  background: #fff;
+  color: #34425b;
+  font: inherit;
+}
+
+.dateRangeActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .tableScroller {
@@ -232,8 +336,19 @@
   padding: 13px 14px;
   border-bottom: 1px solid #f0f3f6;
   color: #53657d;
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
+}
+
+.breakdownTable td {
+  font-size: 12px;
+}
+
+.breakdownTable .emptyState {
+  height: 72px;
+  color: #718099;
+  text-align: center;
+  white-space: normal;
 }
 
 .historyTable tbody tr {
@@ -250,6 +365,12 @@
 .breakdownTable td:first-child {
   color: #26334a;
   font-weight: 600;
+}
+
+.historyTable td .todayLabel,
+.historyTable td .viewLink,
+.historyTable td .downloadLink {
+  font-size: 13px;
 }
 
 .todayLabel,
@@ -287,17 +408,9 @@
   color: #0d7043;
 }
 
-.historyFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 14px 4px;
-  color: #718099;
-  font-size: 9px;
-}
-
-.historyFooter strong {
-  color: #26334a;
+.downloadLink:disabled {
+  cursor: not-allowed;
+  opacity: .55;
 }
 
 .infoCard {
@@ -311,7 +424,7 @@
   border-radius: 12px;
   background: #fff;
   color: #718099;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .infoMain {
@@ -330,11 +443,34 @@
   color: #0b9a5c;
 }
 
+.breakdownInfoMain > div strong,
+.breakdownInfoMain > div span {
+  font-size: 13px;
+  line-height: 1.1;
+}
+
 .infoMain strong {
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: 0;
   color: #34425b;
-  font-size: 10px;
+}
+
+.historyInfoMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.historyInfoContent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.historyInfoContent strong,
+.historyInfoContent span {
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 .breakdownCard {
@@ -382,20 +518,6 @@
   font-size: 9px;
 }
 
-.breakdownFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px 4px;
-  color: #718099;
-  font-size: 9px;
-}
-
-.breakdownFooter strong {
-  color: #26334a;
-}
-
 .toast {
   position: fixed;
   z-index: 100;
@@ -428,9 +550,7 @@
     flex-wrap: wrap;
   }
 
-  .infoCard,
-  .historyFooter,
-  .breakdownFooter {
+  .infoCard {
     align-items: flex-start;
     flex-direction: column;
   }
