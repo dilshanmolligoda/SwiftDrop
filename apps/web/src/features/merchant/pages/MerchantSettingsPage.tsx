@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import styles from './MerchantSettingsPage.module.css'
 import { apiRequest } from '../../../api/client'
+import { useMerchantToast } from '../useMerchantToast'
 
 interface ContactDetails {
   fullName: string
@@ -64,7 +65,7 @@ export default function MerchantSettingsPage() {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false)
   const [language, setLanguage] = useState('English')
   const [timeZone, setTimeZone] = useState('Asia/Colombo (UTC+05:30)')
-  const [toast, setToast] = useState<string | null>(null)
+  const { toast, showToast, dismissToast } = useMerchantToast()
   const [loadError, setLoadError] = useState<string | null>(null)
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
   const [showPasswords, setShowPasswords] = useState(false)
@@ -115,9 +116,9 @@ export default function MerchantSettingsPage() {
       setSavedContactDetails(saved)
       setEmailAddressValue(saved.emailAddress)
       setSavedEmailAddress(saved.emailAddress)
-      setToast('Contact details saved')
+      showToast('Contact details saved')
     } catch (error: unknown) {
-      setToast(error instanceof Error ? error.message : 'Unable to save contact details')
+      showToast(error instanceof Error ? error.message : 'Unable to save contact details')
     }
   }
 
@@ -131,9 +132,9 @@ export default function MerchantSettingsPage() {
         method: 'PATCH',
         body: { language, timeZone },
       })
-      setToast('Preferences saved')
+      showToast('Preferences saved')
     } catch (error: unknown) {
-      setToast(error instanceof Error ? error.message : 'Unable to save preferences')
+      showToast(error instanceof Error ? error.message : 'Unable to save preferences')
     }
   }
 
@@ -152,7 +153,7 @@ export default function MerchantSettingsPage() {
         },
       })
     } catch (error: unknown) {
-      setToast(error instanceof Error ? error.message : 'Unable to save notification preferences')
+      showToast(error instanceof Error ? error.message : 'Unable to save notification preferences')
     }
   }
 
@@ -182,7 +183,7 @@ export default function MerchantSettingsPage() {
     }).then((response) => {
       setPasswordError(null)
       setIsPasswordModalOpen(false)
-      setToast(response.message)
+      showToast(response.message)
     }).catch((error: unknown) => {
       setPasswordError(error instanceof Error ? error.message : 'Unable to change password')
     })
@@ -220,7 +221,7 @@ export default function MerchantSettingsPage() {
               <div><dt>Website</dt><dd>{businessProfile?.website ?? 'Not provided'}</dd></div>
             </dl>
 
-            <button type="button" className={styles.inlineLink} onClick={() => void apiRequest<{ approved: boolean; documents: unknown[] }>('/merchant/settings/verification-documents').then((result) => setToast(result.documents.length ? 'Verification documents loaded' : 'No verification documents uploaded')).catch((error: unknown) => setToast(error instanceof Error ? error.message : 'Unable to load verification documents'))}>
+            <button type="button" className={styles.inlineLink} onClick={() => void apiRequest<{ approved: boolean; documents: unknown[] }>('/merchant/settings/verification-documents').then((result) => showToast(result.documents.length ? 'Verification documents loaded' : 'No verification documents uploaded')).catch((error: unknown) => showToast(error instanceof Error ? error.message : 'Unable to load verification documents'))}>
               View verification documents <ExternalLink size={11} />
             </button>
             <p className={styles.helpText}>Changes to verified business details require review.</p>
@@ -233,7 +234,7 @@ export default function MerchantSettingsPage() {
                 registrationNumber: businessProfile?.registrationNumber,
                 website: businessProfile?.website,
               },
-            }).then(() => setToast('Business update request submitted')).catch((error: unknown) => setToast(error instanceof Error ? error.message : 'Unable to submit business update'))}>
+            }).then(() => showToast('Business update request submitted')).catch((error: unknown) => showToast(error instanceof Error ? error.message : 'Unable to submit business update'))}>
               Request business update
             </button>
           </section>
@@ -297,14 +298,14 @@ export default function MerchantSettingsPage() {
                       body: { enabled },
                     }).then((response) => {
                       setTwoFactorEnabled(response.twoFactorEnabled)
-                      setToast(response.message)
-                    }).catch((error: unknown) => setToast(error instanceof Error ? error.message : 'Unable to update two-step verification'))
+                      showToast(response.message)
+                    }).catch((error: unknown) => showToast(error instanceof Error ? error.message : 'Unable to update two-step verification'))
                   }}>{twoFactorEnabled ? 'Turn off' : 'Set up'}</button>
                 </div>
               </div>
               <div className={styles.settingRow}>
                 <span>Signed-in devices</span>
-                <button type="button" className={styles.inlineButton} onClick={() => setToast('Signed-in devices opened')}>Manage <span aria-hidden="true">→</span></button>
+                <button type="button" className={styles.inlineButton} onClick={() => showToast('Signed-in devices opened')}>Manage <span aria-hidden="true">→</span></button>
               </div>
             </div>
           </section>
@@ -390,7 +391,7 @@ export default function MerchantSettingsPage() {
         </div>
       )}
 
-      {toast && <div className={styles.toast} role="status">{toast}<button type="button" aria-label="Dismiss" onClick={() => setToast(null)}><X size={13} /></button></div>}
+      {toast && <div className={styles.toast} role="status">{toast}<button type="button" aria-label="Dismiss" onClick={dismissToast}><X size={13} /></button></div>}
     </div>
   )
 }

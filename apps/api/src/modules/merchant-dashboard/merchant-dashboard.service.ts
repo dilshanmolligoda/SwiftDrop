@@ -11,6 +11,7 @@ import type {
   MerchantOrdersPage,
 } from './merchant-dashboard.repository.js';
 import type { ListMerchantOrdersDto } from './dto/list-merchant-orders.dto.js';
+import { BuyerTrackingLinkService } from '../tracking/services/buyer-tracking-link.service.js';
 
 export interface MerchantDashboardResponse {
   reportingPeriod: { month: number; year: number };
@@ -22,6 +23,7 @@ export interface MerchantDashboardResponse {
 export class MerchantDashboardService {
   constructor(
     private readonly merchantDashboardRepository: MerchantDashboardRepository,
+    private readonly buyerTrackingLinks: BuyerTrackingLinkService,
   ) {}
 
   async getDashboard(
@@ -97,6 +99,26 @@ export class MerchantDashboardService {
       throw new NotFoundException('Merchant parcel not found');
     }
     return order;
+  }
+
+  async createBuyerTrackingLinkToken(
+    merchantUserId: string,
+    trackingNumber: string,
+  ): Promise<{ token: string }> {
+    const parcel =
+      await this.merchantDashboardRepository.findParcelForBuyerLink(
+        merchantUserId,
+        trackingNumber,
+      );
+    if (!parcel) {
+      throw new NotFoundException('Merchant parcel not found');
+    }
+    return {
+      token: this.buyerTrackingLinks.createToken(
+        parcel.parcelId,
+        parcel.orderRef,
+      ),
+    };
   }
 
   listAllOrders(

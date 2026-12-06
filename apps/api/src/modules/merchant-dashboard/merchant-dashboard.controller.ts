@@ -118,4 +118,17 @@ export class MerchantDashboardController {
       trackingNumber.trim().toUpperCase(),
     );
   }
+
+  @Get('track/:trackingNumber/share-token')
+  @Header('Cache-Control', 'no-store')
+  @Header('Referrer-Policy', 'no-referrer')
+  createBuyerTrackingLink(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('trackingNumber') trackingNumber: string,
+  ): Promise<{ token: string }> {
+    return this.merchantDashboardService.createBuyerTrackingLinkToken(
+      user.id,
+      trackingNumber.trim().toUpperCase(),
+    );
+  }
 }

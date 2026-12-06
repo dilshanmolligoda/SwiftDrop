@@ -102,7 +102,7 @@ export class MerchantDashboardRepository {
         FROM "merchant_orders"
         WHERE "merchantUserId" = ${merchantUserId}::uuid
         ORDER BY "updatedAt" DESC, "id" DESC
-        LIMIT 6
+        LIMIT 3
       `,
     ]);
 
@@ -334,5 +334,22 @@ export class MerchantDashboardRepository {
 
     if (!rows[0]) return null;
     return this.findOrder(merchantUserId, rows[0].id);
+  }
+
+  async findParcelForBuyerLink(
+    merchantUserId: string,
+    trackingNumber: string,
+  ): Promise<{ parcelId: string; orderRef: string } | null> {
+    const rows = await this.prisma.$queryRaw<
+      { parcelId: string; orderRef: string }[]
+    >`
+      SELECT p."id" AS "parcelId", mo."reference" AS "orderRef"
+      FROM "merchant_orders" mo
+      JOIN "parcels" p ON p."trackingNumber" = mo."trackingNumber"
+      WHERE mo."merchantUserId" = ${merchantUserId}::uuid
+        AND mo."trackingNumber" = ${trackingNumber}
+      LIMIT 1
+    `;
+    return rows[0] ?? null;
   }
 }

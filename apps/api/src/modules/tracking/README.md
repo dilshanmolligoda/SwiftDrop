@@ -17,7 +17,8 @@ Paths include the default /api/v1 prefix:
 | GET /customer/tracking/:trackingNumber     | Owned parcel status, addresses, dates, and recorded history                    |
 | GET /customer/deliveries                   | Filtered/paginated items, page, pageSize, total                                |
 | GET /customer/deliveries/summary           | activeDeliveries, deliveredThisMonth, needsAttention, reportingMonth, timeZone |
-| GET /tracking/:trackingNumber              | Public status and recorded event dates for secure tracking identifiers         |
+| GET /tracking/:trackingNumber              | Public delivery details, status, and recorded event dates for secure identifiers |
+| GET /tracking/share/:token                | Buyer-only delivery details and timeline for a signed merchant share link    |
 | GET /customer/deliveries/:parcelId/receipt | Owned booking-charge receipt as a private PDF download                         |
 
 Existing /parcels/me still returns its original array. Existing /parcels/metrics,
@@ -43,12 +44,16 @@ Malformed input returns 400. Input is trimmed and uppercased, with the existing
 64-character transport bounds. Knowing a secure number grants access to its
 limited public tracking data; protect and share it accordingly.
 
-The response allowlist is trackingNumber, status, optional updatedAt, and history
-entries containing only status and occurredAt. The indexed exact Prisma lookup
-selects no account IDs, names, contacts, addresses, charges, locations, private
-notes, actor/proof metadata, or failure reasons. It reads both ParcelStatusHistory
-and courier ParcelStatusEvent through the shared recorded-event merger described
-below. A current status or updatedAt never creates an inferred event.
+The direct lookup response allowlist is trackingNumber, status, optional
+updatedAt, orderRef, recipientName, destination, packageSize, weightKg, and
+history entries containing only status and occurredAt. The signed buyer-link
+response contains the same delivery fields except trackingNumber. Both Prisma
+lookups select only allowlisted delivery fields and recorded events. They exclude
+account IDs, sender data, recipient contact details, charges, locations, private
+notes, actor/proof metadata, and failure reasons. They read both
+ParcelStatusHistory and courier ParcelStatusEvent through the shared recorded-event
+merger described below. A current status or updatedAt never creates an inferred
+event.
 All nine Prisma statuses pass through unchanged.
 
 The public action uses the existing @Public decorator, with its own singleton
@@ -62,15 +67,22 @@ no-store and Referrer-Policy: no-referrer, including validation and error respon
 Limits are process-local and reset on restart. Deploy shared edge/distributed
 limits before using multiple replicas; behind a reverse proxy the direct peer
 quota is shared by its visitors. Do not trust arbitrary X-Forwarded-For headers.
-Serve this API over HTTPS and redact tracking identifiers from reverse-proxy,
-access, error, and analytics logs. The page does not store them in browser storage
-or URL query parameters and sends anonymous requests with no-store/no-referrer.
+Serve this API over HTTPS and redact tracking identifiers and share tokens from
+reverse-proxy, access, error, and analytics logs. The page does not store them in
+browser storage. The authenticated merchant endpoint
+GET /merchant/track/:trackingNumber/share-token creates an HMAC-signed,
+order-bound buyer token that expires after one year. Buyer URLs contain this
+token—not the tracking number—in the shareToken query parameter. Anyone holding
+the link can view its allowlisted delivery details; protect it accordingly.
+Anonymous requests use no-store/no-referrer.
 There is no public search/list API or automatic conversion of legacy identifiers.
 
-At /track, use a newly issued secure identifier to view status and recorded events
-without signing in. Legacy-number guidance links to /customer/tracking instead.
-The page preserves the existing SwiftDrop card, supports retry/429 cooldown, and
-aborts stale or unmounted requests. No production demo parcels are created.
+At /track, a link with shareToken opens a buyer-only view for one merchant order.
+The page has no tracking-number input, search button, or sign-in/registration
+links. It shows the order reference, recipient name and delivery address, parcel
+size and weight, current status, last update, and timeline, without displaying the
+tracking number or merchant-only details. Without a share token, /track retains
+the public secure-tracking lookup for customers.
 
 ## Authorization and ownership
 
@@ -253,8 +265,11 @@ live database or browser verification.
 2. Sign in as its owning customer and open
    http://localhost:5173/customer/tracking?trackingNumber=YOUR_TRACKING_NUMBER
    and http://localhost:5173/customer/deliveries. Confirm the actual booking event
-   and current status. For an eligible secure identifier, also submit the full
-   number at http://localhost:5173/track in an incognito window.
+   and current status. For an eligible secure identifier, open
+   http://localhost:5173/track?trackingNumber=YOUR_TRACKING_NUMBER in an incognito
+   window and confirm it loads without sign-in. From the merchant tracking page,
+   use Copy tracking link and Buyer view; confirm both open the same recipient
+   page through a shareToken, with no tracking form or sign-in links.
 3. As the assigned courier, open
    http://localhost:5173/courier/deliveries/PARCEL_UUID. Use the existing pickup,
    transit, and out-for-delivery actions; upload the required proof through the
@@ -263,8 +278,11 @@ live database or browser verification.
 4. Compare status and event timestamps across the courier details and both
    tracking pages. Mirrored exact status/timestamp rows should appear once; real
    repeats at different instants should remain. ASSIGNED must not confirm pickup.
-   Public responses must contain only trackingNumber, status, updatedAt, and
-   history entries with status/occurredAt.
+   Direct public responses must contain only the documented allowlist, including
+   trackingNumber. Buyer-link responses must omit trackingNumber and contain only
+   status, updatedAt, orderRef, recipientName, destination, packageSize, weightKg,
+   and history entries with status/occurredAt. Fees, sender/contact details,
+   private notes, proof data, and failure reasons must remain absent.
 5. After a genuine delivery this UTC month, reload both customer pages and confirm
    the delivered count increases once even if Parcel.deliveredAt is null. The
    underlying column and Member 2's separate metrics endpoint are not backfilled.

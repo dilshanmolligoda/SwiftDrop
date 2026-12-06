@@ -6,6 +6,7 @@ import {
   type MerchantOrdersPage,
 } from './merchant-dashboard.repository.js';
 import { MerchantDashboardService } from './merchant-dashboard.service.js';
+import { BuyerTrackingLinkService } from '../tracking/services/buyer-tracking-link.service.js';
 
 describe('MerchantDashboardService', () => {
   let service: MerchantDashboardService;
@@ -32,6 +33,17 @@ describe('MerchantDashboardService', () => {
     query: Parameters<MerchantDashboardRepository['listOrders']>[1];
   }[] = [];
   const orderDetailCalls: { merchantUserId: string; orderId: string }[] = [];
+  const buyerLinkCalls: {
+    merchantUserId: string;
+    trackingNumber: string;
+  }[] = [];
+  let buyerParcel: { parcelId: string; orderRef: string } | null = {
+    parcelId: 'parcel-for-buyer-link',
+    orderRef: 'GL-2004',
+  };
+  const buyerTrackingLinks = {
+    createToken: jest.fn().mockReturnValue('signed-buyer-token'),
+  };
   const repository = {
     getDashboard: (merchantUserId: string) => {
       dashboardCalls.push(merchantUserId);
@@ -48,16 +60,30 @@ describe('MerchantDashboardService', () => {
       orderDetailCalls.push({ merchantUserId, orderId });
       return Promise.resolve(null);
     },
+    findParcelForBuyerLink: (
+      merchantUserId: string,
+      trackingNumber: string,
+    ) => {
+      buyerLinkCalls.push({ merchantUserId, trackingNumber });
+      return Promise.resolve(buyerParcel);
+    },
   };
 
   beforeEach(async () => {
     dashboardCalls.length = 0;
     orderListCalls.length = 0;
     orderDetailCalls.length = 0;
+    buyerLinkCalls.length = 0;
+    buyerParcel = {
+      parcelId: 'parcel-for-buyer-link',
+      orderRef: 'GL-2004',
+    };
+    buyerTrackingLinks.createToken.mockClear();
     const moduleRef = await Test.createTestingModule({
       providers: [
         MerchantDashboardService,
         { provide: MerchantDashboardRepository, useValue: repository },
+        { provide: BuyerTrackingLinkService, useValue: buyerTrackingLinks },
       ],
     }).compile();
     service = moduleRef.get(MerchantDashboardService);
@@ -90,5 +116,26 @@ describe('MerchantDashboardService', () => {
     expect(orderDetailCalls).toEqual([
       { merchantUserId: 'merchant-1', orderId: 'order-1' },
     ]);
+  });
+
+  it('creates a buyer token only for the authenticated merchant order', async () => {
+    await expect(
+      service.createBuyerTrackingLinkToken('merchant-1', 'SD-DEMO-2004'),
+    ).resolves.toEqual({ token: 'signed-buyer-token' });
+    expect(buyerLinkCalls).toEqual([
+      { merchantUserId: 'merchant-1', trackingNumber: 'SD-DEMO-2004' },
+    ]);
+    expect(buyerTrackingLinks.createToken).toHaveBeenCalledWith(
+      'parcel-for-buyer-link',
+      'GL-2004',
+    );
+  });
+
+  it('does not create buyer links for orders without a linked parcel', async () => {
+    buyerParcel = null;
+    await expect(
+      service.createBuyerTrackingLinkToken('merchant-1', 'SD-DEMO-2004'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(buyerTrackingLinks.createToken).not.toHaveBeenCalled();
   });
 });
