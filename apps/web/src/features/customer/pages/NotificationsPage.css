@@ -348,6 +348,14 @@
   margin: 0;
 }
 
+.notifications-dashboard-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
 /* -------------------------------------------------------------
  * Responsive Breakpoints
  * ------------------------------------------------------------- */

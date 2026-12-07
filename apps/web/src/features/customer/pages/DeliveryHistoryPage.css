@@ -163,12 +163,34 @@
 
 .customer-deliveries-table {
   width: 100%;
-  min-width: 680px;
+  min-width: 780px;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
 }
 
+.customer-deliveries-column--tracking {
+  width: 18%;
+}
+
+.customer-deliveries-column--destination {
+  width: 31%;
+}
+
+.customer-deliveries-column--created {
+  width: 16%;
+}
+
+.customer-deliveries-column--status {
+  width: 14%;
+}
+
+.customer-deliveries-column--actions {
+  width: 21%;
+}
+
 .customer-deliveries-column {
+  vertical-align: middle;
   padding: 12px 14px;
   border-bottom: 1px solid #eef2f6;
   background-color: #f8fafc;
@@ -180,7 +202,7 @@
 }
 
 .customer-deliveries-cell {
-  max-width: 240px;
+  vertical-align: middle;
   padding: 16px 14px;
   border-bottom: 1px solid #f1f5f9;
   color: #64748b;
@@ -191,6 +213,42 @@
 .customer-deliveries-tracking {
   color: #0f172a;
   font-weight: 600;
+}
+
+.customer-deliveries-row {
+  position: relative;
+  cursor: pointer;
+}
+
+.customer-deliveries-row:hover .customer-deliveries-cell {
+  background-color: #f8fafc;
+}
+
+.customer-deliveries-row:focus-within .customer-deliveries-cell {
+  background-color: #f0fdf4;
+}
+
+.customer-deliveries-row-link {
+  display: block;
+  overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration: none;
+}
+
+.customer-deliveries-row-link::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: '';
+}
+
+.customer-deliveries-row-link:focus-visible {
+  outline: none;
+}
+
+.customer-deliveries-row:focus-within {
+  outline: 2px solid #0d5e36;
+  outline-offset: -2px;
 }
 
 .customer-deliveries-badge {
@@ -228,27 +286,9 @@
 }
 
 .customer-deliveries-action-cell {
+  position: relative;
+  z-index: 1;
   text-align: right;
-}
-
-.customer-deliveries-details-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background-color: transparent;
-  color: #0d5e36;
-  font: inherit;
-  font-size: 12px;
-  white-space: nowrap;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.customer-deliveries-details-button:hover {
-  text-decoration: underline;
 }
 
 .customer-deliveries-receipt-button {

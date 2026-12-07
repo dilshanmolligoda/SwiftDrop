@@ -233,9 +233,14 @@
  * ------------------------------------------------------------- */
 .customer-dashboard__main-grid {
   display: grid;
-  grid-template-columns: 1fr 330px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 330px);
   gap: 24px;
   align-items: start;
+}
+
+.customer-dashboard__left-col,
+.customer-dashboard__right-col {
+  min-width: 0;
 }
 
 /* -------------------------------------------------------------
@@ -269,6 +274,7 @@
 }
 
 .delivery-card {
+  min-width: 0;
   background-color: #ffffff;
   border: 1px solid #eef2f6;
   border-radius: 14px;
@@ -284,6 +290,7 @@
 
 .delivery-card__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
@@ -291,6 +298,7 @@
 }
 
 .delivery-card__tracking-number {
+  overflow-wrap: anywhere;
   font-size: 16px;
   font-weight: 700;
   color: #0f172a;
@@ -298,6 +306,8 @@
 }
 
 .delivery-card__destination {
+  display: block;
+  overflow-wrap: anywhere;
   font-size: 13px;
   color: #64748b;
 }
@@ -342,8 +352,9 @@
  * ------------------------------------------------------------- */
 .delivery-stepper-container {
   position: relative;
+  min-width: 0;
   margin: 10px 0 18px 0;
-  padding-bottom: 42px;
+  padding-bottom: 54px;
 }
 
 .delivery-stepper-track {
@@ -407,9 +418,11 @@
 .stepper-label-box {
   position: absolute;
   top: 16px;
-  white-space: nowrap;
+  max-width: 110px;
+  white-space: normal;
   display: flex;
   flex-direction: column;
+  overflow-wrap: anywhere;
 }
 
 .stepper-label-box--first {
@@ -452,12 +465,16 @@
   border-top: 1px solid #f1f5f9;
   padding-top: 14px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .delivery-card__meta {
   display: flex;
+  flex: 1 1 180px;
+  min-width: 0;
   align-items: center;
   gap: 8px;
   font-size: 13px;
@@ -466,6 +483,7 @@
 
 .delivery-card__details-btn {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 4px;
   font-size: 13px;
@@ -1063,6 +1081,12 @@
 /* -------------------------------------------------------------
  * Responsive Breakpoints
  * ------------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .customer-dashboard__main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 900px) {
   .customer-dashboard__metrics {
     grid-template-columns: 1fr;
@@ -1070,5 +1094,23 @@
 
   .customer-dashboard__main-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .delivery-card {
+    padding: 18px 16px;
+  }
+
+  .delivery-card__header {
+    gap: 8px;
+  }
+
+  .stepper-label-box {
+    max-width: 72px;
+  }
+
+  .delivery-card__footer {
+    align-items: flex-start;
   }
 }

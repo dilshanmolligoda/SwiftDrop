@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AlertTriangle, ArrowRight, Download, Package, Search, Truck } from 'lucide-react'
+import { AlertTriangle, Download, Package, Search, Truck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { env } from '../../../lib/env'
 import {
@@ -59,16 +59,21 @@ function DeliveryRow({ delivery, onAccessError }: { delivery: HistoryDelivery; o
 
   return (
     <tr className="customer-deliveries-row">
-      <th className="customer-deliveries-cell customer-deliveries-tracking" scope="row">{delivery.trackingNumber}</th>
+      <th className="customer-deliveries-cell customer-deliveries-tracking" scope="row">
+        <Link
+          className="customer-deliveries-row-link"
+          to={trackingDetailsLink(delivery.trackingNumber)}
+          aria-label={`View details for ${delivery.trackingNumber}`}
+        >
+          {delivery.trackingNumber}
+        </Link>
+      </th>
       <td className="customer-deliveries-cell">{delivery.destination || 'Unavailable'}</td>
       <td className="customer-deliveries-cell">{date ? <time dateTime={delivery.createdAt}>{date}</time> : 'Unavailable'}</td>
       <td className="customer-deliveries-cell">
         <span className={`customer-deliveries-badge customer-deliveries-badge--${status.tone}`}>{status.label}</span>
       </td>
       <td className="customer-deliveries-cell customer-deliveries-action-cell">
-        <Link className="customer-deliveries-details-button" to={trackingDetailsLink(delivery.trackingNumber)} aria-label={`View details for ${delivery.trackingNumber}`}>
-          View details <ArrowRight size={14} aria-hidden="true" />
-        </Link>
         <button className="customer-deliveries-receipt-button" type="button" disabled={downloading}
           aria-label={`${receiptError ? 'Retry receipt download' : 'Download receipt'} for ${delivery.trackingNumber}`}
           onClick={() => void downloadReceipt()}>
@@ -167,6 +172,13 @@ function DeliveryHistoryContent({ onAccessError }: { onAccessError: (error: unkn
         <div className="customer-deliveries-table-scroll" role="region" aria-label="Delivery table; scroll horizontally on smaller screens" tabIndex={0}>
           <table id="customer-deliveries-table" className="customer-deliveries-table">
             <caption className="customer-deliveries-sr-only">Your {filter === 'all' ? '' : `${filter} `}deliveries, filtered by tracking number. Created dates use Sri Lanka time.</caption>
+            <colgroup>
+              <col className="customer-deliveries-column--tracking" />
+              <col className="customer-deliveries-column--destination" />
+              <col className="customer-deliveries-column--created" />
+              <col className="customer-deliveries-column--status" />
+              <col className="customer-deliveries-column--actions" />
+            </colgroup>
             <thead>
               <tr>
                 {['Tracking Number', 'Destination', 'Created', 'Status', 'Actions'].map((label) => (
