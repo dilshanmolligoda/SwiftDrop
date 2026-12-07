@@ -74,12 +74,12 @@ export class MerchantApiController {
     return result.body;
   }
 
-  /** Current status of one of this merchant's orders, by the merchant's own reference. */
-  @Get('orders/:merchantOrderRef')
+  /** Current status of one of this merchant's orders, by their own reference or by orderId. */
+  @Get('orders/:referenceOrId')
   getOrder(
     @CurrentMerchant() merchant: ApiKeyPrincipal,
-    @Param('merchantOrderRef') merchantOrderRef: string,
+    @Param('referenceOrId') referenceOrId: string,
   ): Promise<MerchantApiOrderView> {
-    return this.orders.getOrder(merchant, merchantOrderRef);
+    return this.orders.getOrder(merchant, referenceOrId);
   }
 }

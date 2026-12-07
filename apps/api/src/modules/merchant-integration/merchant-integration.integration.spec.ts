@@ -21,6 +21,7 @@ import { MerchantApiKeysController } from './controllers/merchant-api-keys.contr
 import { MerchantApiController } from './controllers/merchant-api.controller.js';
 import { MerchantDeliveriesController } from './controllers/merchant-deliveries.controller.js';
 import { ApiKeyGuard } from './guards/api-key.guard.js';
+import { ApiKeyRateLimiter } from './services/api-key-rate-limiter.js';
 import { ApiKeysRepository } from './repositories/api-keys.repository.js';
 import { MerchantApiOrdersRepository } from './repositories/merchant-api-orders.repository.js';
 import { ApiKeysService } from './services/api-keys.service.js';
@@ -138,11 +139,32 @@ function createFakePrisma() {
       }),
     },
     merchantApiIdempotencyKey: {
+      deleteMany: jest.fn(
+        ({
+          where,
+        }: {
+          where: { merchantUserId: string; createdAt: { lt: Date } };
+        }) => {
+          let count = 0;
+          for (const [id, row] of idempotency) {
+            const created = (row.createdAt as Date | undefined) ?? new Date();
+            if (
+              row.merchantUserId === where.merchantUserId &&
+              created < where.createdAt.lt
+            ) {
+              idempotency.delete(id);
+              count += 1;
+            }
+          }
+          return Promise.resolve({ count });
+        },
+      ),
       create: jest.fn(({ data }: { data: Row }) => {
         const id = `${data.merchantUserId as string}:${data.key as string}`;
         if (idempotency.has(id)) return Promise.reject(uniqueViolation());
-        idempotency.set(id, data);
-        return Promise.resolve(data);
+        const row = { createdAt: new Date(), ...data };
+        idempotency.set(id, row);
+        return Promise.resolve(row);
       }),
       findUnique: jest.fn(
         ({
@@ -227,6 +249,9 @@ function createFakePrisma() {
   return { prisma, users, apiKeys, orders, parcels, outbox, idempotency };
 }
 
+/** Small limit so the 429 test is quick; every test uses fresh keys. */
+const RATE_LIMIT = 10;
+
 describe('Merchant integration API (integration)', () => {
   let app: INestApplication<App>;
   let jwt: JwtService;
@@ -262,6 +287,10 @@ describe('Merchant integration API (integration)', () => {
         ApiKeysRepository,
         ApiKeysService,
         ApiKeyGuard,
+        {
+          provide: ApiKeyRateLimiter,
+          useFactory: () => new ApiKeyRateLimiter(RATE_LIMIT, 60_000),
+        },
         MerchantApiOrdersRepository,
         MerchantApiOrdersService,
         OutboxWriter,
@@ -493,6 +522,29 @@ describe('Merchant integration API (integration)', () => {
         .expect(403);
     });
 
+    it('limits each key to RATE_LIMIT requests a minute, with 429 and Retry-After', async () => {
+      const key = await issueKey();
+      for (let i = 0; i < RATE_LIMIT; i++) {
+        await http()
+          .get('/api/v1/merchant-api/me')
+          .set('X-API-Key', key)
+          .expect(200);
+      }
+
+      const res = await http()
+        .get('/api/v1/merchant-api/me')
+        .set('X-API-Key', key)
+        .expect(429);
+      expect(Number(res.headers['retry-after'])).toBeGreaterThan(0);
+      expect(res.headers['ratelimit-remaining']).toBe('0');
+
+      const otherKey = await issueKey(OTHER_MERCHANT);
+      await http()
+        .get('/api/v1/merchant-api/me')
+        .set('X-API-Key', otherKey)
+        .expect(200);
+    });
+
     it('does not accept a browser session instead of a key', async () => {
       await http()
         .get('/api/v1/merchant-api/me')
@@ -591,6 +643,27 @@ describe('Merchant integration API (integration)', () => {
       expect(retry.headers['idempotent-replayed']).toBe('true');
       expect(retry.body).toEqual(first.body);
       expect(db.orders.size).toBe(1);
+    });
+
+    it('forgets an Idempotency-Key after 24 hours, so it can be used again', async () => {
+      const key = await issueKey();
+      await http()
+        .post('/api/v1/merchant-api/orders')
+        .set('X-API-Key', key)
+        .set('Idempotency-Key', 'old-key')
+        .send(order())
+        .expect(201);
+      for (const row of db.idempotency.values()) {
+        row.createdAt = new Date(Date.now() - 25 * 60 * 60 * 1000);
+      }
+
+      await http()
+        .post('/api/v1/merchant-api/orders')
+        .set('X-API-Key', key)
+        .set('Idempotency-Key', 'old-key')
+        .send(order({ merchantOrderRef: 'LG-2002' }))
+        .expect(201);
+      expect(db.orders.size).toBe(2);
     });
 
     it('returns 422 when an Idempotency-Key is reused for a different order', async () => {
@@ -741,7 +814,7 @@ describe('Merchant integration API (integration)', () => {
     });
   });
 
-  describe('GET /merchant-api/orders/:merchantOrderRef', () => {
+  describe('GET /merchant-api/orders/:referenceOrId', () => {
     it('returns the order with its current parcel status', async () => {
       const key = await issueKey();
       const created = await http()
@@ -759,6 +832,39 @@ describe('Merchant integration API (integration)', () => {
         trackingNumber: created.body.trackingNumber,
         status: 'CREATED',
       });
+    });
+
+    it('also finds the order by its orderId', async () => {
+      const key = await issueKey();
+      const created = await http()
+        .post('/api/v1/merchant-api/orders')
+        .set('X-API-Key', key)
+        .send(order())
+        .expect(201);
+
+      const res = await http()
+        .get(`/api/v1/merchant-api/orders/${created.body.orderId as string}`)
+        .set('X-API-Key', key)
+        .expect(200);
+      expect(res.body).toMatchObject({
+        orderId: created.body.orderId,
+        merchantOrderRef: 'LG-1001',
+      });
+    });
+
+    it("returns 404 for another merchant's orderId", async () => {
+      const theirs = await issueKey(OTHER_MERCHANT);
+      const mine = await issueKey(MERCHANT);
+      const created = await http()
+        .post('/api/v1/merchant-api/orders')
+        .set('X-API-Key', theirs)
+        .send(order())
+        .expect(201);
+
+      await http()
+        .get(`/api/v1/merchant-api/orders/${created.body.orderId as string}`)
+        .set('X-API-Key', mine)
+        .expect(404);
     });
 
     it("returns 404 for another merchant's order", async () => {

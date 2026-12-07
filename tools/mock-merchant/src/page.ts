@@ -74,7 +74,7 @@ export function renderPage(options: PageOptions = {}): string {
 
   <section>
     <h2>Checkout — book a delivery</h2>
-    <p class="muted">Needs SwiftDrop's merchant order API (<code>POST /merchant-api/orders</code>) and an <code>sd_…</code> API key. Until that API exists this form returns 404 — create the parcel in SwiftDrop (<b>Create delivery</b>) instead; its status webhooks still arrive here.</p>
+    <p class="muted">Sends the order to SwiftDrop's merchant order API (<code>POST /merchant-api/orders</code>) with the <code>sd_…</code> API key saved above. Create the key in SwiftDrop under <b>Store connections → API keys</b>.</p>
     <form id="order">
       <label>Order reference<input name="merchantOrderRef" required></label>
       <label>Recipient name<input name="recipientName" required></label>

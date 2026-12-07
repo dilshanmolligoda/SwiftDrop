@@ -33,8 +33,10 @@ npm test -w tools/mock-merchant         # signature verification tests
 
 ## Demo flow
 
-1. **Register the webhook** as the merchant (there is no dashboard screen yet — use the
-   API; the session cookie comes from logging in):
+1. **Create an API key and register the webhook** as the merchant: in SwiftDrop open
+   **Store connections**, create a key under **API keys** (shown once) and save the webhook
+   URL below (the signing secret is shown once). Or register the webhook with the API
+   (the session cookie comes from logging in):
 
    ```bash
    # log in (stores the cookie in jar.txt)
@@ -47,7 +49,8 @@ npm test -w tools/mock-merchant         # signature verification tests
    `http://localhost:5000/...` when it runs on your machine. Both are private addresses,
    so the API and worker need `WEBHOOK_ALLOW_PRIVATE_TARGETS=true` (dev) or
    `WEBHOOK_PRIVATE_HOST_ALLOWLIST=mock-merchant`.
-2. On the store page: paste the API key and the **signing secret** → **Save**.
+2. On the store page: paste the API key and the **signing secret** → **Save**. In Docker,
+   also set the API base URL to `http://api:4000/api/v1`.
 3. Change a parcel's status (dispatcher / courier) → the webhook shows as **ACCEPTED**
    and *Your orders* shows the new status.
 4. Turn on **Fail mode**, change the status again → **FAIL_MODE** rows with attempt 1, 2 …
@@ -63,5 +66,5 @@ npm test -w tools/mock-merchant         # signature verification tests
 | `FAIL_MODE` | 500 | Simulated outage — SwiftDrop retries |
 
 Payload fields: `MerchantWebhookPayloadV1` in `packages/contracts/src/webhooks`.
-Creating orders through the checkout form needs the merchant order API
-(`POST /merchant-api/orders`), which is not in SwiftDrop yet.
+The checkout form creates orders through the merchant order API
+(`POST /merchant-api/orders`); a key allows 60 requests a minute (`429` after that).

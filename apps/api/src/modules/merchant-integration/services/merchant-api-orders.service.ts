@@ -55,6 +55,16 @@ export interface CreateOrderResult {
 const IDEMPOTENCY_KEY_PATTERN = /^[\x21-\x7E]{1,255}$/;
 
 const MAX_TRACKING_NUMBER_RETRIES = 3;
+
+/**
+ * How long an Idempotency-Key is remembered. A retry within this time gets the
+ * first answer; after it the key is forgotten and its row deleted, so the
+ * table does not grow forever (Stripe uses the same 24 hours).
+ */
+export const IDEMPOTENCY_KEY_TTL_MS = 24 * 60 * 60 * 1000;
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_REFERENCE_RETRIES = 3;
 
 /** Portal references start here, so the first one is WEB-1001. */
@@ -160,6 +170,7 @@ export class MerchantApiOrdersService {
     requestHash: string,
   ): Promise<CreateOrderResult> {
     if (idempotencyKey) {
+      await this.forgetExpiredIdempotencyKeys(owner.merchantUserId);
       const replay = await this.replay(owner, idempotencyKey, requestHash);
       if (replay) {
         return replay;
@@ -234,19 +245,45 @@ export class MerchantApiOrdersService {
     }
   }
 
-  /** The current state of one of this merchant's orders. Another merchant's order is a 404. */
+  /**
+   * The current state of one of this merchant's orders, found by the
+   * merchant's own reference or by SwiftDrop's orderId (a UUID). The reference
+   * is tried first, so a reference that looks like a UUID still works.
+   * Another merchant's order is a 404.
+   */
   async getOrder(
     merchant: ApiKeyPrincipal,
-    merchantOrderRef: string,
+    referenceOrId: string,
   ): Promise<MerchantApiOrderView> {
-    const order = await this.repository.findOrderByReference(
-      merchant.merchantUserId,
-      merchantOrderRef,
-    );
+    const order =
+      (await this.repository.findOrderByReference(
+        merchant.merchantUserId,
+        referenceOrId,
+      )) ??
+      (UUID_PATTERN.test(referenceOrId)
+        ? await this.repository.findOrderById(
+            merchant.merchantUserId,
+            referenceOrId.toLowerCase(),
+          )
+        : null);
     if (!order) {
       throw new NotFoundException('Order not found');
     }
     return toView(order);
+  }
+
+  /** Housekeeping only: a failure here must never block the order. */
+  private async forgetExpiredIdempotencyKeys(
+    merchantUserId: string,
+  ): Promise<void> {
+    try {
+      await this.repository.deleteIdempotencyKeysOlderThan(
+        merchantUserId,
+        new Date(Date.now() - IDEMPOTENCY_KEY_TTL_MS),
+      );
+    } catch {
+      this.logger.warn('Could not remove expired idempotency keys');
+    }
   }
 
   private async replay(

@@ -17,6 +17,7 @@ import type { ApiKeyPrincipal } from './api-keys.service.js';
 import {
   portalReference,
   hashRequest,
+  IDEMPOTENCY_KEY_TTL_MS,
   MerchantApiOrdersService,
 } from './merchant-api-orders.service.js';
 
@@ -67,7 +68,9 @@ describe('MerchantApiOrdersService', () => {
   let repository: {
     findIdempotentResponse: jest.Mock;
     findOrderByReference: jest.Mock;
+    findOrderById: jest.Mock;
     findSenderName: jest.Mock;
+    deleteIdempotencyKeysOlderThan: jest.Mock;
     findLastPortalReferenceNumber: jest.Mock;
     createOrderWithParcel: jest.Mock;
   };
@@ -86,7 +89,9 @@ describe('MerchantApiOrdersService', () => {
     repository = {
       findIdempotentResponse: jest.fn().mockResolvedValue(null),
       findOrderByReference: jest.fn().mockResolvedValue(null),
+      findOrderById: jest.fn().mockResolvedValue(null),
       findSenderName: jest.fn().mockResolvedValue('Lanka Gadgets'),
+      deleteIdempotencyKeysOlderThan: jest.fn().mockResolvedValue(0),
       findLastPortalReferenceNumber: jest.fn().mockResolvedValue(0),
       createOrderWithParcel: jest.fn(
         (
@@ -260,6 +265,45 @@ describe('MerchantApiOrdersService', () => {
     });
   });
 
+  describe('Idempotency-Key expiry', () => {
+    it('forgets keys older than 24 hours before checking for a replay', async () => {
+      const before = Date.now();
+      await service.createOrder(MERCHANT, ORDER, 'key-1');
+
+      const [merchantUserId, cutoff] = repository.deleteIdempotencyKeysOlderThan
+        .mock.calls[0] as [string, Date];
+      expect(merchantUserId).toBe(MERCHANT.merchantUserId);
+      expect(cutoff.getTime()).toBeGreaterThanOrEqual(
+        before - IDEMPOTENCY_KEY_TTL_MS,
+      );
+      expect(cutoff.getTime()).toBeLessThanOrEqual(
+        Date.now() - IDEMPOTENCY_KEY_TTL_MS,
+      );
+      expect(
+        repository.deleteIdempotencyKeysOlderThan.mock.invocationCallOrder[0],
+      ).toBeLessThan(
+        repository.findIdempotentResponse.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('does nothing when the request has no Idempotency-Key', async () => {
+      await service.createOrder(MERCHANT, ORDER, undefined);
+
+      expect(repository.deleteIdempotencyKeysOlderThan).not.toHaveBeenCalled();
+    });
+
+    it('still books the order when the clean-up fails', async () => {
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+      repository.deleteIdempotencyKeysOlderThan.mockRejectedValue(
+        new Error('database busy'),
+      );
+
+      const result = await service.createOrder(MERCHANT, ORDER, 'key-2');
+
+      expect(result.statusCode).toBe(201);
+    });
+  });
+
   describe('createPortalDelivery', () => {
     const FIELDS = { ...ORDER, merchantOrderRef: undefined };
     const REQUEST_ID = '3f0c1a52-6a3e-4c55-9d1e-2b7a4f8c9e10';
@@ -372,10 +416,30 @@ describe('MerchantApiOrdersService', () => {
       );
     });
 
-    it("returns 404 for an unknown or another merchant's order", async () => {
+    it('falls back to the orderId when the value is a UUID and no reference matches', async () => {
+      const orderId = 'A1B2C3D4-0000-4000-8000-000000000001';
+      repository.findOrderById.mockResolvedValue(existingOrder());
+
+      const view = await service.getOrder(MERCHANT, orderId);
+
+      expect(view.trackingNumber).toBe('SD-EXISTING');
+      expect(repository.findOrderById).toHaveBeenCalledWith(
+        MERCHANT.merchantUserId,
+        orderId.toLowerCase(),
+      );
+    });
+
+    it('does not look up by id when the value is not a UUID', async () => {
       await expect(service.getOrder(MERCHANT, 'NOPE')).rejects.toThrow(
         NotFoundException,
       );
+      expect(repository.findOrderById).not.toHaveBeenCalled();
+    });
+
+    it("returns 404 for an unknown or another merchant's order", async () => {
+      await expect(
+        service.getOrder(MERCHANT, 'a1b2c3d4-0000-4000-8000-000000000001'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 

@@ -55,6 +55,15 @@ export interface ApiOrderRecord {
   } | null;
 }
 
+const ORDER_VIEW_SELECT = {
+  id: true,
+  reference: true,
+  trackingNumber: true,
+  createdAt: true,
+  updatedAt: true,
+  parcel: { select: { status: true, costLkr: true, updatedAt: true } },
+} as const;
+
 @Injectable()
 export class MerchantApiOrdersRepository {
   constructor(
@@ -70,6 +79,17 @@ export class MerchantApiOrdersRepository {
       where: { merchantUserId_key: { merchantUserId, key } },
       select: { requestHash: true, responseStatus: true, responseBody: true },
     });
+  }
+
+  /** Removes this merchant's stored idempotent responses created before `before`. */
+  async deleteIdempotencyKeysOlderThan(
+    merchantUserId: string,
+    before: Date,
+  ): Promise<number> {
+    const { count } = await this.prisma.merchantApiIdempotencyKey.deleteMany({
+      where: { merchantUserId, createdAt: { lt: before } },
+    });
+    return count;
   }
 
   /** Sender name for a merchant: the business name, or the account name when it is empty. */
@@ -102,15 +122,30 @@ export class MerchantApiOrdersRepository {
   ): Promise<ApiOrderRecord | null> {
     return this.prisma.merchantOrder.findUnique({
       where: { merchantUserId_reference: { merchantUserId, reference } },
-      select: {
-        id: true,
-        reference: true,
-        trackingNumber: true,
-        createdAt: true,
-        updatedAt: true,
-        parcel: { select: { status: true, costLkr: true, updatedAt: true } },
-      },
+      select: ORDER_VIEW_SELECT,
     });
+  }
+
+  /** The order with this ID, only if it belongs to this merchant. */
+  async findOrderById(
+    merchantUserId: string,
+    orderId: string,
+  ): Promise<ApiOrderRecord | null> {
+    const order = await this.prisma.merchantOrder.findUnique({
+      where: { id: orderId },
+      select: { ...ORDER_VIEW_SELECT, merchantUserId: true },
+    });
+    if (!order || order.merchantUserId !== merchantUserId) {
+      return null;
+    }
+    return {
+      id: order.id,
+      reference: order.reference,
+      trackingNumber: order.trackingNumber,
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+      parcel: order.parcel,
+    };
   }
 
   /**

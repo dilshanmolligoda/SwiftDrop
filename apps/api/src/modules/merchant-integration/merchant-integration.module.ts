@@ -9,6 +9,7 @@ import { MerchantDeliveriesController } from './controllers/merchant-deliveries.
 import { ApiKeyGuard } from './guards/api-key.guard.js';
 import { ApiKeysRepository } from './repositories/api-keys.repository.js';
 import { MerchantApiOrdersRepository } from './repositories/merchant-api-orders.repository.js';
+import { ApiKeyRateLimiter } from './services/api-key-rate-limiter.js';
 import { ApiKeysService } from './services/api-keys.service.js';
 import { MerchantApiOrdersService } from './services/merchant-api-orders.service.js';
 
@@ -29,6 +30,8 @@ import { MerchantApiOrdersService } from './services/merchant-api-orders.service
     ApiKeysRepository,
     ApiKeysService,
     ApiKeyGuard,
+    // Default limit; the factory keeps Nest from injecting the constructor's options.
+    { provide: ApiKeyRateLimiter, useFactory: () => new ApiKeyRateLimiter() },
     MerchantApiOrdersRepository,
     MerchantApiOrdersService,
   ],
