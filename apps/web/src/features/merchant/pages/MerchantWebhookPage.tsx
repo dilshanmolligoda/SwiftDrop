@@ -3,6 +3,7 @@ import { Copy, KeyRound, PlugZap, RefreshCw, Unplug } from 'lucide-react'
 import { apiRequest, ApiError } from '../../../api/client'
 import { LiveIndicator } from '../../../lib/realtime/LiveIndicator'
 import { useLiveParcelEvents } from '../../../lib/realtime/useParcelRealtime'
+import { MerchantApiKeysCard } from '../components/MerchantApiKeysCard'
 import styles from './MerchantWebhookPage.module.css'
 
 interface WebhookSettings {
@@ -169,6 +170,8 @@ export default function MerchantWebhookPage() {
           {message.text}
         </p>
       )}
+
+      <MerchantApiKeysCard />
 
       <section className={styles.card} aria-labelledby="webhook-settings-title">
         <div className={styles.cardHeading}>

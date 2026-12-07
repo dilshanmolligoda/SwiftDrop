@@ -45,6 +45,7 @@ import MerchantTrackParcelPage from './features/merchant/pages/MerchantTrackParc
 import MerchantPricingPage from './features/merchant/pages/MerchantPricingPage';
 import MerchantSettingsPage from './features/merchant/pages/MerchantSettingsPage';
 import MerchantWebhookPage from './features/merchant/pages/MerchantWebhookPage';
+import MerchantCreateDeliveryPage from './features/merchant/pages/MerchantCreateDeliveryPage';
 import './features/merchant/components/MerchantTypography.css';
 
 createRoot(document.getElementById('root')!).render(
@@ -198,6 +199,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="pricing" element={<MerchantPricingPage />} />
               <Route path="pricing/:date" element={<MerchantPricingPage />} />
               <Route path="connections" element={<MerchantWebhookPage />} />
+              <Route path="create-delivery" element={<MerchantCreateDeliveryPage />} />
               <Route path="settings" element={<MerchantSettingsPage />} />
             </Route>
             {/* /courier/* is served by the Courier Portal routes above. */}

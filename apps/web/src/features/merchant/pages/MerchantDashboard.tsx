@@ -310,7 +310,7 @@ export default function MerchantDashboard() {
         merchantName={merchantName}
         onLogout={() => void handleLogout()}
         onAction={handleNavigation}
-        onCreateDelivery={() => setToast('Delivery creation will be available when the merchant order service is ready.')}
+        onCreateDelivery={() => navigate('/merchant/create-delivery')}
       />
 
       <main className={styles.main}>

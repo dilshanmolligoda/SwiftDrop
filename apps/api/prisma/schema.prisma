@@ -119,6 +119,9 @@ model User {
   webhookEndpoint WebhookEndpoint?
   notifications   Notification[]
 
+  apiKeys                    ApiKey[]
+  merchantApiIdempotencyKeys MerchantApiIdempotencyKey[]
+
   @@map("users")
 }
 
@@ -359,6 +362,43 @@ model ProcessedEvent {
   @@id([eventId, consumer])
   @@index([processedAt])
   @@map("processed_events")
+}
+
+/// Key a merchant's own system sends in X-API-Key to call the merchant API.
+/// Only a peppered HMAC-SHA256 of the key is stored (merchant-integration/domain/api-key.ts).
+model ApiKey {
+  id             String    @id @default(uuid()) @db.Uuid
+  merchantUserId String    @db.Uuid
+  name           String    @db.VarChar(60)
+  /// Non-secret start of the key, e.g. "sd_AbCd1234", used to find and show it.
+  keyPrefix      String    @unique @db.VarChar(16)
+  keyHash        String    @unique @db.Char(64)
+  lastUsedAt     DateTime? @db.Timestamptz(3)
+  revokedAt      DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+
+  merchant User @relation(fields: [merchantUserId], references: [id], onDelete: Cascade)
+
+  @@index([merchantUserId, createdAt])
+  @@map("api_keys")
+}
+
+/// Response of a merchant API request sent with an Idempotency-Key, so a retry
+/// of the same request gets the same answer instead of creating a duplicate.
+model MerchantApiIdempotencyKey {
+  id             String   @id @default(uuid()) @db.Uuid
+  merchantUserId String   @db.Uuid
+  key            String   @db.VarChar(255)
+  /// SHA-256 of the request body; reusing the key for a different body is rejected.
+  requestHash    String   @db.Char(64)
+  responseStatus Int
+  responseBody   Json
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  merchant User @relation(fields: [merchantUserId], references: [id], onDelete: Cascade)
+
+  @@unique([merchantUserId, key])
+  @@map("merchant_api_idempotency_keys")
 }
 
 /// One webhook URL per merchant. The signing secret is AES-256-GCM encrypted

@@ -122,6 +122,45 @@ contains `data`, `page`, `pageSize`, and `total`. Dashboard metrics count active
 orders, orders delivered during the UTC calendar month, and failed delivery
 attempts across the merchant's orders.
 
+## API key management
+
+Used by the merchant portal (Store connections page). They require an authenticated,
+approved merchant session and only ever act on the current merchant's keys.
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/v1/merchant/api-keys` | Creates a key from `{ "name" }`. The full key (`sd_…`) is in this response only, sent with `Cache-Control: no-store`. At most 5 active keys (`409` above that) |
+| `GET /api/v1/merchant/api-keys` | Lists keys: name, prefix, created, last used, revoked. Never the key or its hash |
+| `DELETE /api/v1/merchant/api-keys/{id}` | Revokes a key; requests using it get `401` straight away. Another merchant's key is `404` |
+
+## Create delivery (portal)
+
+The merchant portal's **Create delivery** page (`/merchant/create-delivery`) has four
+steps: pickup info, recipient info, parcel info, then a fee quote from
+`POST /api/v1/pricing/estimate`. Confirming calls:
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/v1/merchant/deliveries` | Books the delivery for the signed-in, approved merchant. Same body as the merchant order API below, except `merchantOrderRef` is optional (SwiftDrop uses the next `WEB-1001`, `WEB-1002`, …) and an optional `requestId` (UUID) works like an `Idempotency-Key`. Stored with source `PORTAL`; invalid input is `400` like other portal forms |
+
+## Merchant order API
+
+Called by the merchant's own server with the `X-API-Key` header (no session or cookie).
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/v1/merchant-api/me` | Checks a key; returns `businessName` and `apiKeyPrefix` |
+| `POST /api/v1/merchant-api/orders` | Creates a delivery. Body: `merchantOrderRef`, `recipientName`, `recipientPhone`, `pickupAddress`, `dropoffAddress`, `weightKg` (0.1–100), `size` (`SMALL`/`MEDIUM`/`LARGE`), optional `notes`. Returns `201` with `orderId`, `trackingNumber`, `status`, `deliveryFeeLkr`, `estimatedDeliveryDays` |
+| `GET /api/v1/merchant-api/orders/{merchantOrderRef}` | Returns the order's current status, read from the parcel |
+
+The order and its parcel are created in one transaction with a `parcel.created`
+outbox event, so the merchant's webhook fires like any other status change. Errors:
+`401` missing, unknown or revoked key; `403` merchant not approved or disabled; `422`
+invalid body, or an `Idempotency-Key` reused with a different body; `409` the
+`merchantOrderRef` already exists (the response includes its `trackingNumber`).
+Repeating a request with the same `Idempotency-Key` and body returns the first
+response with the header `Idempotent-Replayed: true`.
+
 ## Design notes
 
 | Step | Decision | Why |
