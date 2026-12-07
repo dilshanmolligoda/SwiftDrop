@@ -22,6 +22,8 @@ interface ContactDetails {
 }
 
 interface MerchantSettingsResponse {
+  approved: boolean
+  /** Null until the merchant has a business profile. */
   businessProfile: {
     businessName: string
     registrationNumber: string | null
@@ -29,7 +31,7 @@ interface MerchantSettingsResponse {
     website: string | null
     businessType: string
     approved: boolean
-  }
+  } | null
   contactDetails: {
     fullName: string
     phoneNumber: string | null
@@ -50,11 +52,13 @@ interface MerchantSettingsResponse {
 }
 
 export default function MerchantSettingsPage() {
-  const [businessProfile, setBusinessProfile] = useState<MerchantSettingsResponse['businessProfile'] | null>(null)
+  const [businessProfile, setBusinessProfile] = useState<MerchantSettingsResponse['businessProfile']>(null)
+  const [loaded, setLoaded] = useState(false)
+  const [approved, setApproved] = useState(false)
   const [contactDetails, setContactDetails] = useState<ContactDetails>({
-    fullName: 'Saman Perera',
-    phoneNumber: '+94 77 456 7890',
-    emailAddress: 'saman@greenleaf.example',
+    fullName: '',
+    phoneNumber: '',
+    emailAddress: '',
   })
   const [savedContactDetails, setSavedContactDetails] = useState(contactDetails)
   const [emailAddressValue, setEmailAddressValue] = useState(contactDetails.emailAddress)
@@ -76,6 +80,8 @@ export default function MerchantSettingsPage() {
     void apiRequest<MerchantSettingsResponse>('/merchant/settings', { signal: controller.signal })
       .then((settings) => {
         setBusinessProfile(settings.businessProfile)
+        setApproved(settings.approved ?? settings.businessProfile?.approved ?? false)
+        setLoaded(true)
         const contact = {
           fullName: settings.contactDetails.fullName,
           phoneNumber: settings.contactDetails.phoneNumber ?? '',
@@ -154,7 +160,23 @@ export default function MerchantSettingsPage() {
       })
     } catch (error: unknown) {
       showToast(error instanceof Error ? error.message : 'Unable to save notification preferences')
+      return false
     }
+    return true
+  }
+
+  /** Shows the new toggle values at once and puts the old ones back if saving fails. */
+  const changeNotifications = (next: { delivery: boolean; failed: boolean; store: boolean }) => {
+    const previous = { delivery: deliveryStatusUpdates, failed: failedDeliveries, store: storeConnectionIssues }
+    setDeliveryStatusUpdates(next.delivery)
+    setFailedDeliveries(next.failed)
+    setStoreConnectionIssues(next.store)
+    void saveNotificationPreferences(next.delivery, next.failed, next.store).then((saved) => {
+      if (saved) return
+      setDeliveryStatusUpdates(previous.delivery)
+      setFailedDeliveries(previous.failed)
+      setStoreConnectionIssues(previous.store)
+    })
   }
 
   const submitPasswordChange = (event: React.FormEvent<HTMLFormElement>) => {
@@ -211,9 +233,14 @@ export default function MerchantSettingsPage() {
                 <span className={styles.sectionIcon}><Building2 size={16} /></span>
                 <h2>Business profile</h2>
               </div>
-              <span className={styles.approved}><BadgeCheck size={12} />Approved</span>
+              {loaded && (approved
+                ? <span className={styles.approved}><BadgeCheck size={12} />Approved</span>
+                : <span className={styles.statusOff}>Pending approval</span>)}
             </div>
 
+            {loaded && !businessProfile && (
+              <p className={styles.helpText}>No business profile on this account yet.</p>
+            )}
             <dl className={styles.businessDetails}>
               <div><dt>Registered business name</dt><dd>{businessProfile?.businessName ?? '—'}</dd></div>
               <div><dt>Registration number</dt><dd>{businessProfile?.registrationNumber ?? 'Not provided'}</dd></div>
@@ -225,7 +252,7 @@ export default function MerchantSettingsPage() {
               View verification documents <ExternalLink size={11} />
             </button>
             <p className={styles.helpText}>Changes to verified business details require review.</p>
-            <button type="button" className={styles.outlineButton} onClick={() => void apiRequest('/merchant/settings/business-update', {
+            <button type="button" className={styles.outlineButton} disabled={!businessProfile} onClick={() => void apiRequest('/merchant/settings/business-update', {
               method: 'POST',
               body: {
                 businessName: businessProfile?.businessName,
@@ -289,23 +316,12 @@ export default function MerchantSettingsPage() {
               </div>
               <div className={styles.settingRow}>
                 <span>Two-step verification</span>
-                <div className={styles.inlineStatus}>
-                  <span className={twoFactorEnabled ? styles.statusOn : styles.statusOff}>{twoFactorEnabled ? 'On' : 'Off'}</span>
-                  <button type="button" className={styles.inlineButton} onClick={() => {
-                    const enabled = !twoFactorEnabled
-                    void apiRequest<{ twoFactorEnabled: boolean; message: string }>('/merchant/settings/two-factor', {
-                      method: 'PATCH',
-                      body: { enabled },
-                    }).then((response) => {
-                      setTwoFactorEnabled(response.twoFactorEnabled)
-                      showToast(response.message)
-                    }).catch((error: unknown) => showToast(error instanceof Error ? error.message : 'Unable to update two-step verification'))
-                  }}>{twoFactorEnabled ? 'Turn off' : 'Set up'}</button>
-                </div>
+                {/* Sign-in does not check a second step yet, so it is not offered as a working switch. */}
+                <span className={styles.statusOff}>{twoFactorEnabled ? 'On' : 'Coming soon'}</span>
               </div>
               <div className={styles.settingRow}>
                 <span>Signed-in devices</span>
-                <button type="button" className={styles.inlineButton} onClick={() => showToast('Signed-in devices opened')}>Manage <span aria-hidden="true">→</span></button>
+                <span className={styles.statusOff}>Coming soon</span>
               </div>
             </div>
           </section>
@@ -319,18 +335,12 @@ export default function MerchantSettingsPage() {
             </div>
             <p className={styles.cardDescription}>Email alerts for your business.</p>
             <div className={styles.settingRows}>
-              <ToggleRow label="Delivery status updates" checked={deliveryStatusUpdates} onChange={(checked) => {
-                setDeliveryStatusUpdates(checked)
-                void saveNotificationPreferences(checked, failedDeliveries, storeConnectionIssues)
-              }} />
-              <ToggleRow label="Failed deliveries" checked={failedDeliveries} onChange={(checked) => {
-                setFailedDeliveries(checked)
-                void saveNotificationPreferences(deliveryStatusUpdates, checked, storeConnectionIssues)
-              }} />
-              <ToggleRow label="Store connection issues" checked={storeConnectionIssues} onChange={(checked) => {
-                setStoreConnectionIssues(checked)
-                void saveNotificationPreferences(deliveryStatusUpdates, failedDeliveries, checked)
-              }} />
+              <ToggleRow label="Delivery status updates" checked={deliveryStatusUpdates} onChange={(checked) =>
+                changeNotifications({ delivery: checked, failed: failedDeliveries, store: storeConnectionIssues })} />
+              <ToggleRow label="Failed deliveries" checked={failedDeliveries} onChange={(checked) =>
+                changeNotifications({ delivery: deliveryStatusUpdates, failed: checked, store: storeConnectionIssues })} />
+              <ToggleRow label="Store connection issues" checked={storeConnectionIssues} onChange={(checked) =>
+                changeNotifications({ delivery: deliveryStatusUpdates, failed: failedDeliveries, store: checked })} />
               <div className={styles.settingRow}>
                 <span>Preferences</span>
                 <span className={styles.statusOff}>CSV, automatically</span>

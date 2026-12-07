@@ -33,19 +33,25 @@ export class MerchantSettingsService {
       where: { id: merchantUserId },
       include: { merchantProfile: true },
     });
-    if (!user || !user.merchantProfile) {
+    if (!user) {
       throw new NotFoundException('Merchant settings not found');
     }
 
+    const profile = user.merchantProfile;
     return {
-      businessProfile: {
-        businessName: user.merchantProfile.businessName,
-        registrationNumber: user.merchantProfile.registrationNumber,
-        businessAddress: user.merchantProfile.businessAddress,
-        website: user.merchantProfile.website,
-        businessType: user.merchantProfile.businessType,
-        approved: user.approvalStatus === 'APPROVED',
-      },
+      /** Account approval, also sent when there is no business profile yet. */
+      approved: user.approvalStatus === 'APPROVED',
+      /** Null until the merchant has a business profile (e.g. seeded demo accounts). */
+      businessProfile: profile
+        ? {
+            businessName: profile.businessName,
+            registrationNumber: profile.registrationNumber,
+            businessAddress: profile.businessAddress,
+            website: profile.website,
+            businessType: profile.businessType,
+            approved: user.approvalStatus === 'APPROVED',
+          }
+        : null,
       contactDetails: {
         fullName: user.fullName,
         phoneNumber: user.phoneNumber,
