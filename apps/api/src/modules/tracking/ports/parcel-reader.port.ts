@@ -26,4 +26,8 @@ export abstract class PublicParcelReader {
   abstract findPublicParcel(
     trackingNumber: string,
   ): Promise<PublicTrackingResponse | null>;
+
+  abstract findSharedParcel(
+    parcelId: string,
+  ): Promise<PublicTrackingResponse | null>;
 }

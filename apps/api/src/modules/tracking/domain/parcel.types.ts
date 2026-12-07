@@ -23,8 +23,18 @@ export interface PublicTrackingResponse {
   readonly trackingNumber: string;
   readonly status: string;
   readonly updatedAt?: string;
+  readonly orderRef?: string;
+  readonly recipientName?: string;
+  readonly destination?: string;
+  readonly packageSize?: 'SMALL' | 'MEDIUM' | 'LARGE';
+  readonly weightKg?: number;
   readonly history: readonly { status: string; occurredAt: string }[];
 }
+
+export type BuyerTrackingResponse = Omit<
+  PublicTrackingResponse,
+  'trackingNumber'
+>;
 
 export interface CustomerTrackingResponse extends PublicTrackingResponse {
   readonly id: string;

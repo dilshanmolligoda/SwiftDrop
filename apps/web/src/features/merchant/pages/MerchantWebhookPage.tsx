@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Copy, KeyRound, PlugZap, RefreshCw, Unplug } from 'lucide-react'
 import { apiRequest, ApiError } from '../../../api/client'
 import { LiveIndicator } from '../../../lib/realtime/LiveIndicator'
@@ -63,6 +63,7 @@ export default function MerchantWebhookPage() {
   const [url, setUrl] = useState('')
   const [newSecret, setNewSecret] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const copiedTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null)
 
@@ -71,6 +72,18 @@ export default function MerchantWebhookPage() {
   const [page, setPage] = useState(1)
   const [reloadCount, setReloadCount] = useState(0)
   const reloadDeliveries = useCallback(() => setReloadCount((n) => n + 1), [])
+
+  useEffect(() => {
+    if (message?.kind !== 'ok') return
+    const timeout = setTimeout(() => {
+      setMessage((current) => current?.kind === 'ok' ? null : current)
+    }, 3000)
+    return () => clearTimeout(timeout)
+  }, [message])
+
+  useEffect(() => () => {
+    if (copiedTimeout.current) clearTimeout(copiedTimeout.current)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -110,6 +123,7 @@ export default function MerchantWebhookPage() {
       setSettings(result)
       setUrl(result.url ?? '')
       if (result.signingSecret) {
+        if (copiedTimeout.current) clearTimeout(copiedTimeout.current)
         setNewSecret(result.signingSecret)
         setCopied(false)
       }
@@ -147,7 +161,14 @@ export default function MerchantWebhookPage() {
     try {
       await navigator.clipboard.writeText(newSecret)
       setCopied(true)
+      if (copiedTimeout.current) clearTimeout(copiedTimeout.current)
+      copiedTimeout.current = setTimeout(() => {
+        setCopied(false)
+        copiedTimeout.current = null
+      }, 3000)
     } catch {
+      if (copiedTimeout.current) clearTimeout(copiedTimeout.current)
+      copiedTimeout.current = null
       setCopied(false)
     }
   }
