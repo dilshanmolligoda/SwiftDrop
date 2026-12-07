@@ -1,17 +1,16 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarDays, ChevronDown, Download, Package, Search, TriangleAlert } from 'lucide-react'
+import { AlertTriangle, Box, CalendarDays, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Download, Package, Search } from 'lucide-react'
 import { apiRequest } from '../../../api/client'
 import { env as appEnv } from '../../../lib/env'
+import {
+  MERCHANT_ORDER_STATUS_LABELS,
+  MERCHANT_ORDER_STATUS_OPTIONS,
+  type MerchantOrderStatus,
+} from '../order-status'
 import styles from './MerchantOrdersPage.module.css'
 
-type OrderStatus =
-  | 'AWAITING_PICKUP'
-  | 'OUT_FOR_DELIVERY'
-  | 'IN_TRANSIT'
-  | 'PICKED_UP'
-  | 'DELIVERY_FAILED'
-  | 'DELIVERED'
+type OrderStatus = MerchantOrderStatus
 
 interface MerchantOrder {
   readonly id: string
@@ -41,15 +40,6 @@ interface MerchantOrdersPageResponse {
   page: number
   pageSize: number
   total: number
-}
-
-const statusLabels: Record<OrderStatus, string> = {
-  AWAITING_PICKUP: 'Created',
-  OUT_FOR_DELIVERY: 'Out for Delivery',
-  IN_TRANSIT: 'In Transit',
-  PICKED_UP: 'Picked Up',
-  DELIVERY_FAILED: 'Failed',
-  DELIVERED: 'Delivered',
 }
 
 const statusClass: Record<OrderStatus, string> = {
@@ -85,9 +75,9 @@ function getLocalToday() {
 export const MerchantOrdersPage: React.FC = () => {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
-  const [selectedStatus, setSelectedStatus] = useState('All statuses')
+  const [selectedStatus, setSelectedStatus] = useState<OrderStatus | ''>('')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(6)
+  const [pageSize, setPageSize] = useState(10)
   const [orders, setOrders] = useState<MerchantOrder[]>([])
   const [total, setTotal] = useState(0)
   const [metrics, setMetrics] = useState<MerchantDashboardResponse['metrics'] | null>(null)
@@ -104,27 +94,12 @@ export const MerchantOrdersPage: React.FC = () => {
     const load = async () => {
       setLoadError(null)
       try {
-        const status =
-          selectedStatus === 'All statuses'
-            ? undefined
-            : (selectedStatus === 'Created'
-                ? 'AWAITING_PICKUP'
-                : selectedStatus === 'Out for Delivery'
-                  ? 'OUT_FOR_DELIVERY'
-                  : selectedStatus === 'In Transit'
-                    ? 'IN_TRANSIT'
-                    : selectedStatus === 'Picked Up'
-                      ? 'PICKED_UP'
-                      : selectedStatus === 'Failed'
-                        ? 'DELIVERY_FAILED'
-                        : 'DELIVERED') as OrderStatus | undefined
-
         const [dashboard, ordersPage] = await Promise.all([
           apiRequest<MerchantDashboardResponse>('/merchant/dashboard', { signal: controller.signal }),
           apiRequest<MerchantOrdersPageResponse>('/merchant/orders', {
             query: {
               search: search.trim() || undefined,
-              status,
+              status: selectedStatus || undefined,
               page,
               pageSize,
               createdFrom: createdFrom || undefined,
@@ -152,24 +127,9 @@ export const MerchantOrdersPage: React.FC = () => {
 
 
   const exportCsv = async () => {
-    const status =
-      selectedStatus === 'All statuses'
-        ? undefined
-        : selectedStatus === 'Created'
-          ? 'AWAITING_PICKUP'
-          : selectedStatus === 'Out for Delivery'
-            ? 'OUT_FOR_DELIVERY'
-            : selectedStatus === 'In Transit'
-              ? 'IN_TRANSIT'
-              : selectedStatus === 'Picked Up'
-                ? 'PICKED_UP'
-                : selectedStatus === 'Failed'
-                  ? 'DELIVERY_FAILED'
-                  : 'DELIVERED'
-
     const params = new URLSearchParams()
     if (search.trim()) params.set('search', search.trim())
-    if (status) params.set('status', status)
+    if (selectedStatus) params.set('status', selectedStatus)
     if (createdFrom) params.set('createdFrom', createdFrom)
     if (createdTo) params.set('createdTo', createdTo)
 
@@ -214,15 +174,24 @@ export const MerchantOrdersPage: React.FC = () => {
     <div className={styles.page}>
       <header><h1>Orders</h1><p>View and track all your business deliveries.</p></header>
       <section className={styles.metrics} aria-label="Order summary">
-        <div className={styles.metricCard}><div className={`${styles.metricIcon} ${styles.green}`}><Package size={21} /></div><div><span>ACTIVE DELIVERIES</span><strong>{metrics?.activeDeliveries ?? 0}</strong><small>All active orders</small></div></div>
-        <div className={styles.metricCard}><div className={`${styles.metricIcon} ${styles.mint}`}><Package size={21} /></div><div><span>DELIVERED THIS MONTH</span><strong>{metrics?.deliveredThisMonth ?? 0}</strong><small>{reportingMonth}</small></div></div>
-        <div className={styles.metricCard}><div className={`${styles.metricIcon} ${styles.yellow}`}><TriangleAlert size={20} /></div><div><span>NEEDS ATTENTION</span><strong>{metrics?.needsAttention ?? 0}</strong><small>Failed delivery attempts</small></div></div>
+        <div className={styles.metricCard}>
+          <div className={`${styles.metricIcon} ${styles.green}`}><Box size={19} aria-hidden="true" /></div>
+          <div><span>Active deliveries</span><strong>{metrics?.activeDeliveries ?? 0}</strong><small>All active orders</small></div>
+        </div>
+        <div className={styles.metricCard}>
+          <div className={`${styles.metricIcon} ${styles.mint}`}><CheckCircle2 size={19} aria-hidden="true" /></div>
+          <div><span>Delivered this month</span><strong>{metrics?.deliveredThisMonth ?? 0}</strong><small>{reportingMonth}</small></div>
+        </div>
+        <div className={styles.metricCard}>
+          <div className={`${styles.metricIcon} ${styles.yellow}`}><AlertTriangle size={19} aria-hidden="true" /></div>
+          <div><span>Needs attention</span><strong>{metrics?.needsAttention ?? 0}</strong><small>Failed delivery attempts</small></div>
+        </div>
       </section>
       <section className={styles.ordersCard}>
         <div className={styles.cardHeader}><h2>All orders</h2><button type="button" className={styles.export} onClick={() => void exportCsv()}><Download size={14} /> Export CSV</button></div>
         <div className={styles.filters}>
           <label className={styles.search}><Search size={14} /><input value={search} onChange={(event) => { setPage(1); setSearch(event.target.value) }} placeholder="Search tracking number, order or recipient" aria-label="Search orders" /></label>
-          <label className={styles.select}><select value={selectedStatus} onChange={(event) => { setPage(1); setSelectedStatus(event.target.value) }}><option>All statuses</option>{(['Created', 'Out for Delivery', 'In Transit', 'Picked Up', 'Failed', 'Delivered'] as const).map((value) => <option key={value}>{value}</option>)}</select><ChevronDown size={13} /></label>
+          <label className={styles.select}><select value={selectedStatus} onChange={(event) => { setPage(1); setSelectedStatus(event.target.value as OrderStatus | '') }}><option value="">All statuses</option>{MERCHANT_ORDER_STATUS_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select><ChevronDown size={13} /></label>
           <div className={styles.dateRange}>
             <button
               type="button"
@@ -253,12 +222,23 @@ export const MerchantOrdersPage: React.FC = () => {
           </div>
         </div>
         <div className={styles.tableWrapper}>
-          <table><thead><tr><th>TRACKING<br />NO.</th><th>ORDER<br />REF</th><th>RECIPIENT</th><th>DROP-OFF<br />ADDRESS</th><th>SIZE /<br />WEIGHT</th><th>FEE</th><th>STATUS</th><th>CREATED</th><th>SOURCE</th></tr></thead>
-            <tbody>{orders.map((order) => <tr key={order.id} className={styles.orderRow} onClick={() => navigate(`/merchant/track/${order.trackingNumber}`)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') navigate(`/merchant/track/${order.trackingNumber}`) }} tabIndex={0}><td className={styles.strong}>{order.trackingNumber}</td><td>{order.reference}</td><td className={styles.recipient}>{order.recipient}</td><td>{order.destination}</td><td>{formatSizeWeight(order)}</td><td className={styles.strong}>{order.feeLkr == null ? '-' : `LKR ${order.feeLkr}`}</td><td><span className={`${styles.status} ${statusClass[order.status]}`}>{statusLabels[order.status]}</span></td><td>{formatDate(order.createdAt)}</td><td>{order.source}</td></tr>)}</tbody>
+          <table><thead><tr><th>TRACKING NO.</th><th>ORDER REF</th><th>RECIPIENT</th><th>DROP-OFF ADDRESS</th><th>SIZE / WEIGHT</th><th>PRICE</th><th>STATUS</th><th>CREATED</th><th>SOURCE</th></tr></thead>
+            <tbody>
+              {orders.length > 0 ? orders.map((order) => <tr key={order.id} className={styles.orderRow} onClick={() => navigate(`/merchant/track/${order.trackingNumber}`)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') navigate(`/merchant/track/${order.trackingNumber}`) }} tabIndex={0}><td className={styles.strong}>{order.trackingNumber}</td><td>{order.reference}</td><td className={styles.recipient}>{order.recipient}</td><td>{order.destination}</td><td>{formatSizeWeight(order)}</td><td className={styles.strong}>{order.feeLkr == null ? '-' : `LKR ${order.feeLkr}`}</td><td><span className={`${styles.status} ${statusClass[order.status]}`}>{MERCHANT_ORDER_STATUS_LABELS[order.status]}</span></td><td>{formatDate(order.createdAt)}</td><td>{order.source}</td></tr>) : (
+                <tr>
+                  <td colSpan={9} className={styles.emptyCell}>
+                    <div className={styles.emptyState}>
+                      <Package size={22} aria-hidden="true" />
+                      <strong>{total === 0 && !search.trim() && !selectedStatus && !createdFrom && !createdTo ? 'No orders yet' : 'No matching orders'}</strong>
+                      <span>{total === 0 && !search.trim() && !selectedStatus && !createdFrom && !createdTo ? 'Your deliveries will appear here once you create an order.' : 'Try adjusting your search, status, or date range.'}</span>
+                    </div>
+                  </td>
+                </tr>
+              )}</tbody>
           </table>
         </div>
         {loadError && <p role="alert">{loadError}</p>}
-        <footer className={styles.pagination}><span>Showing <strong>{start}–{end}</strong> of <strong>{total}</strong> orders</span><div><span>Rows per page</span><select value={pageSize} onChange={(event) => { setPage(1); setPageSize(Number(event.target.value)) }}><option value={6}>6</option><option value={12}>12</option><option value={20}>20</option></select><button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>{Array.from({ length: Math.min(totalPages, 5) }, (_, index) => index + 1).map((pageNumber) => <button type="button" key={pageNumber} className={pageNumber === page ? styles.current : ''} onClick={() => setPage(pageNumber)}>{pageNumber}</button>)}<button type="button" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)}>Next</button></div></footer>
+        <footer className={styles.pagination}><span>Showing <strong>{start}–{end}</strong> of <strong>{total}</strong> orders</span><div><span>Rows per page</span><select value={pageSize} onChange={(event) => { setPage(1); setPageSize(Number(event.target.value)) }}><option value={10}>10</option><option value={15}>15</option><option value={20}>20</option></select><button type="button" aria-label="Previous page" title="Previous page" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}><ChevronLeft size={14} aria-hidden="true" /></button>{Array.from({ length: Math.min(totalPages, 5) }, (_, index) => index + 1).map((pageNumber) => <button type="button" key={pageNumber} className={pageNumber === page ? styles.current : ''} onClick={() => setPage(pageNumber)}>{pageNumber}</button>)}<button type="button" aria-label="Next page" title="Next page" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)}><ChevronRight size={14} aria-hidden="true" /></button></div></footer>
       </section>
     </div>
   )

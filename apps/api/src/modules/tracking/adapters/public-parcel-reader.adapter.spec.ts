@@ -9,6 +9,11 @@ describe('PublicParcelReaderAdapter (isolated Prisma)', () => {
     trackingNumber: number,
     status: ParcelStatus.IN_TRANSIT,
     updatedAt: time,
+    recipientName: 'Public Recipient',
+    recipientAddress: 'Public Delivery Address',
+    packageSize: 'MEDIUM',
+    weightKg: 0.65,
+    merchantOrder: { reference: 'GL-45' },
     statusHistory: [{ status: ParcelStatus.PENDING, createdAt: time }],
     statusEvents: [
       {
@@ -37,6 +42,11 @@ describe('PublicParcelReaderAdapter (isolated Prisma)', () => {
             trackingNumber: true,
             status: true,
             updatedAt: true,
+            recipientName: true,
+            recipientAddress: true,
+            packageSize: true,
+            weightKg: true,
+            merchantOrder: { select: { reference: true } },
             statusHistory: {
               select: { status: true, createdAt: true },
               orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -49,6 +59,13 @@ describe('PublicParcelReaderAdapter (isolated Prisma)', () => {
         },
       ],
     ]);
+    expect(result).toMatchObject({
+      orderRef: 'GL-45',
+      recipientName: 'Public Recipient',
+      destination: 'Public Delivery Address',
+      packageSize: 'MEDIUM',
+      weightKg: 0.65,
+    });
     expect(result?.history).toEqual([
       { status: 'PENDING', occurredAt: '2026-11-01T00:00:00.000Z' },
       { status: 'IN_TRANSIT', occurredAt: '2026-11-02T00:00:00.000Z' },
@@ -62,7 +79,8 @@ describe('PublicParcelReaderAdapter (isolated Prisma)', () => {
       id: 'PRIVATE',
       customerId: 'PRIVATE',
       senderName: 'PRIVATE',
-      recipientAddress: 'PRIVATE',
+      recipientName: 'Public Recipient',
+      recipientAddress: 'Public Delivery Address',
       costLkr: 500,
       statusEvents: [
         {
@@ -77,10 +95,37 @@ describe('PublicParcelReaderAdapter (isolated Prisma)', () => {
       trackingNumber: number,
       status: 'IN_TRANSIT',
       updatedAt: time.toISOString(),
+      orderRef: 'GL-45',
+      recipientName: 'Public Recipient',
+      destination: 'Public Delivery Address',
+      packageSize: 'MEDIUM',
+      weightKg: 0.65,
       history: [
         { status: 'PENDING', occurredAt: time.toISOString() },
         { status: 'IN_TRANSIT', occurredAt: '2026-11-02T00:00:00.000Z' },
       ],
+    });
+  });
+
+  it('omits the order reference when the parcel is not linked to a merchant order', async () => {
+    findUnique.mockResolvedValue({ ...fixture(), merchantOrder: null });
+    const result = await adapter.findPublicParcel(number);
+    expect(result).not.toHaveProperty('orderRef');
+  });
+
+  it('loads a share-linked parcel by its authorized parcel id', async () => {
+    const parcelId = 'c4b38f60-d2f6-4f34-919f-92b5a5c42e4c';
+    findUnique.mockResolvedValue(fixture());
+    const result = await adapter.findSharedParcel(parcelId);
+
+    expect(findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: parcelId } }),
+    );
+    expect(result).toMatchObject({
+      trackingNumber: number,
+      orderRef: 'GL-45',
+      recipientName: 'Public Recipient',
+      destination: 'Public Delivery Address',
     });
   });
 

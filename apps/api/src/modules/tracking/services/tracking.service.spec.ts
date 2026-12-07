@@ -6,13 +6,17 @@ import {
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { AuthenticatedUser } from '../../auth/decorators/current-user.decorator.js';
-import type { ParcelReadRecord } from '../domain/parcel.types.js';
+import type {
+  ParcelReadRecord,
+  PublicTrackingResponse,
+} from '../domain/parcel.types.js';
 import {
   CustomerParcelReader,
   PublicParcelReader,
 } from '../ports/parcel-reader.port.js';
 import { TrackingService } from './tracking.service.js';
 import { PublicTrackingService } from './public-tracking.service.js';
+import { BuyerTrackingLinkService } from './buyer-tracking-link.service.js';
 
 describe('TrackingService (isolated reader)', () => {
   const user: AuthenticatedUser = {
@@ -39,19 +43,33 @@ describe('TrackingService (isolated reader)', () => {
     ],
   });
   const publicNumber = 'SD-0123456789ABCDEFFEDCBA9876543210';
-  const publicRecord = (): ParcelReadRecord => ({
+  const publicRecord = (): PublicTrackingResponse => ({
     ...record(),
     trackingNumber: publicNumber,
+    orderRef: 'GL-45',
+    recipientName: 'Buyer Name',
+    destination: 'Buyer Delivery Address',
+    packageSize: 'MEDIUM',
+    weightKg: 0.65,
   });
   let service: TrackingService;
   let publicService: PublicTrackingService;
   let reader: jest.Mocked<CustomerParcelReader & PublicParcelReader>;
+  let buyerTrackingLinks: {
+    resolve: jest.Mock;
+    createToken: jest.Mock;
+  };
 
   beforeEach(async () => {
     reader = {
       findPublicParcel: jest.fn(),
+      findSharedParcel: jest.fn(),
       findCustomerParcel: jest.fn(),
       listCustomerParcels: jest.fn(),
+    };
+    buyerTrackingLinks = {
+      resolve: jest.fn(),
+      createToken: jest.fn(),
     };
     const module = await Test.createTestingModule({
       providers: [
@@ -59,6 +77,7 @@ describe('TrackingService (isolated reader)', () => {
         PublicTrackingService,
         { provide: CustomerParcelReader, useValue: reader },
         { provide: PublicParcelReader, useValue: reader },
+        { provide: BuyerTrackingLinkService, useValue: buyerTrackingLinks },
       ],
     }).compile();
     service = module.get(TrackingService);
@@ -81,6 +100,11 @@ describe('TrackingService (isolated reader)', () => {
       trackingNumber: publicNumber,
       status: 'BOOKED',
       updatedAt: '2026-11-02T00:00:00Z',
+      orderRef: 'GL-45',
+      recipientName: 'Buyer Name',
+      destination: 'Buyer Delivery Address',
+      packageSize: 'MEDIUM',
+      weightKg: 0.65,
       history: [{ status: 'BOOKED', occurredAt: '2026-11-01T00:00:00Z' }],
     });
     expect(JSON.stringify(result)).not.toMatch(
@@ -119,6 +143,52 @@ describe('TrackingService (isolated reader)', () => {
       response: { statusCode: 404, message: 'Parcel not found' },
     });
     expect(reader.findPublicParcel.mock.calls).toHaveLength(0);
+  });
+
+  it('resolves a signed buyer link to one parcel and returns only public fields', async () => {
+    const parcelId = 'c4b38f60-d2f6-4f34-919f-92b5a5c42e4c';
+    buyerTrackingLinks.resolve.mockReturnValue({
+      parcelId,
+      orderRef: 'GL-45',
+    });
+    reader.findSharedParcel.mockResolvedValue(publicRecord());
+
+    await expect(
+      publicService.getSharedTracking('signed-token'),
+    ).resolves.toEqual({
+      status: 'BOOKED',
+      updatedAt: '2026-11-02T00:00:00Z',
+      orderRef: 'GL-45',
+      recipientName: 'Buyer Name',
+      destination: 'Buyer Delivery Address',
+      packageSize: 'MEDIUM',
+      weightKg: 0.65,
+      history: [{ status: 'BOOKED', occurredAt: '2026-11-01T00:00:00Z' }],
+    });
+    expect(reader.findSharedParcel.mock.calls).toEqual([[parcelId]]);
+  });
+
+  it('uses the signed order reference when the parcel relation is unavailable', async () => {
+    buyerTrackingLinks.resolve.mockReturnValue({
+      parcelId: 'c4b38f60-d2f6-4f34-919f-92b5a5c42e4c',
+      orderRef: 'GL-SIGNED',
+    });
+    reader.findSharedParcel.mockResolvedValue({
+      ...publicRecord(),
+      orderRef: undefined,
+    });
+
+    await expect(
+      publicService.getSharedTracking('signed-token'),
+    ).resolves.toMatchObject({ orderRef: 'GL-SIGNED' });
+  });
+
+  it('does not query persistence for an invalid buyer link', async () => {
+    buyerTrackingLinks.resolve.mockReturnValue(null);
+    await expect(
+      publicService.getSharedTracking('invalid-token'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(reader.findSharedParcel.mock.calls).toHaveLength(0);
   });
 
   it('returns customer details only after matching the authenticated owner', async () => {
