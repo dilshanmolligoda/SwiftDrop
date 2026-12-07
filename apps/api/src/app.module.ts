@@ -17,6 +17,7 @@ import { EmailModule } from './modules/email/email.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { MerchantDashboardModule } from './modules/merchant-dashboard/merchant-dashboard.module.js';
+import { MerchantIntegrationModule } from './modules/merchant-integration/merchant-integration.module.js';
 import { MerchantWebhooksModule } from './modules/merchant-webhooks/merchant-webhooks.module.js';
 import { PricingModule } from './modules/pricing/pricing.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
@@ -39,6 +40,7 @@ import { MerchantSettingsModule } from './modules/merchant-settings/merchant-set
     EmailModule,
     HealthModule,
     MerchantDashboardModule,
+    MerchantIntegrationModule,
     MerchantSettingsModule,
     MerchantWebhooksModule,
     MessagingModule,

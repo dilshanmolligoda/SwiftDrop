@@ -63,6 +63,8 @@ export const ModelName = {
   ParcelStatusHistory: 'ParcelStatusHistory',
   OutboxEvent: 'OutboxEvent',
   ProcessedEvent: 'ProcessedEvent',
+  ApiKey: 'ApiKey',
+  MerchantApiIdempotencyKey: 'MerchantApiIdempotencyKey',
   WebhookEndpoint: 'WebhookEndpoint',
   WebhookDelivery: 'WebhookDelivery',
   Notification: 'Notification'
@@ -283,6 +285,33 @@ export const ProcessedEventScalarFieldEnum = {
 } as const
 
 export type ProcessedEventScalarFieldEnum = (typeof ProcessedEventScalarFieldEnum)[keyof typeof ProcessedEventScalarFieldEnum]
+
+
+export const ApiKeyScalarFieldEnum = {
+  id: 'id',
+  merchantUserId: 'merchantUserId',
+  name: 'name',
+  keyPrefix: 'keyPrefix',
+  keyHash: 'keyHash',
+  lastUsedAt: 'lastUsedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof ApiKeyScalarFieldEnum]
+
+
+export const MerchantApiIdempotencyKeyScalarFieldEnum = {
+  id: 'id',
+  merchantUserId: 'merchantUserId',
+  key: 'key',
+  requestHash: 'requestHash',
+  responseStatus: 'responseStatus',
+  responseBody: 'responseBody',
+  createdAt: 'createdAt'
+} as const
+
+export type MerchantApiIdempotencyKeyScalarFieldEnum = (typeof MerchantApiIdempotencyKeyScalarFieldEnum)[keyof typeof MerchantApiIdempotencyKeyScalarFieldEnum]
 
 
 export const WebhookEndpointScalarFieldEnum = {

@@ -313,6 +313,8 @@ export type UserWhereInput = {
   deliveryProofs?: Prisma.DeliveryProofListRelationFilter
   webhookEndpoint?: Prisma.XOR<Prisma.WebhookEndpointNullableScalarRelationFilter, Prisma.WebhookEndpointWhereInput> | null
   notifications?: Prisma.NotificationListRelationFilter
+  apiKeys?: Prisma.ApiKeyListRelationFilter
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -347,6 +349,8 @@ export type UserOrderByWithRelationInput = {
   deliveryProofs?: Prisma.DeliveryProofOrderByRelationAggregateInput
   webhookEndpoint?: Prisma.WebhookEndpointOrderByWithRelationInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  apiKeys?: Prisma.ApiKeyOrderByRelationAggregateInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -384,6 +388,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   deliveryProofs?: Prisma.DeliveryProofListRelationFilter
   webhookEndpoint?: Prisma.XOR<Prisma.WebhookEndpointNullableScalarRelationFilter, Prisma.WebhookEndpointWhereInput> | null
   notifications?: Prisma.NotificationListRelationFilter
+  apiKeys?: Prisma.ApiKeyListRelationFilter
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyListRelationFilter
 }, "id" | "email" | "googleSubject">
 
 export type UserOrderByWithAggregationInput = {
@@ -470,6 +476,8 @@ export type UserCreateInput = {
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -504,6 +512,8 @@ export type UserUncheckedCreateInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUpdateInput = {
@@ -538,6 +548,8 @@ export type UserUpdateInput = {
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -572,6 +584,8 @@ export type UserUncheckedUpdateInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -878,6 +892,34 @@ export type UserUpdateOneRequiredWithoutParcelsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutParcelsInput, Prisma.UserUpdateWithoutParcelsInput>, Prisma.UserUncheckedUpdateWithoutParcelsInput>
 }
 
+export type UserCreateNestedOneWithoutApiKeysInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApiKeysInput, Prisma.UserUncheckedCreateWithoutApiKeysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApiKeysInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutApiKeysNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApiKeysInput, Prisma.UserUncheckedCreateWithoutApiKeysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApiKeysInput
+  upsert?: Prisma.UserUpsertWithoutApiKeysInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutApiKeysInput, Prisma.UserUpdateWithoutApiKeysInput>, Prisma.UserUncheckedUpdateWithoutApiKeysInput>
+}
+
+export type UserCreateNestedOneWithoutMerchantApiIdempotencyKeysInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMerchantApiIdempotencyKeysInput, Prisma.UserUncheckedCreateWithoutMerchantApiIdempotencyKeysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMerchantApiIdempotencyKeysInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMerchantApiIdempotencyKeysNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMerchantApiIdempotencyKeysInput, Prisma.UserUncheckedCreateWithoutMerchantApiIdempotencyKeysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMerchantApiIdempotencyKeysInput
+  upsert?: Prisma.UserUpsertWithoutMerchantApiIdempotencyKeysInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMerchantApiIdempotencyKeysInput, Prisma.UserUpdateWithoutMerchantApiIdempotencyKeysInput>, Prisma.UserUncheckedUpdateWithoutMerchantApiIdempotencyKeysInput>
+}
+
 export type UserCreateNestedOneWithoutWebhookEndpointInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutWebhookEndpointInput, Prisma.UserUncheckedCreateWithoutWebhookEndpointInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutWebhookEndpointInput
@@ -937,6 +979,8 @@ export type UserCreateWithoutCourierAssignmentsInput = {
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutCourierAssignmentsInput = {
@@ -970,6 +1014,8 @@ export type UserUncheckedCreateWithoutCourierAssignmentsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutCourierAssignmentsInput = {
@@ -1008,6 +1054,8 @@ export type UserCreateWithoutCreatedAssignmentsInput = {
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutCreatedAssignmentsInput = {
@@ -1041,6 +1089,8 @@ export type UserUncheckedCreateWithoutCreatedAssignmentsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutCreatedAssignmentsInput = {
@@ -1090,6 +1140,8 @@ export type UserUpdateWithoutCourierAssignmentsInput = {
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCourierAssignmentsInput = {
@@ -1123,6 +1175,8 @@ export type UserUncheckedUpdateWithoutCourierAssignmentsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUpsertWithoutCreatedAssignmentsInput = {
@@ -1167,6 +1221,8 @@ export type UserUpdateWithoutCreatedAssignmentsInput = {
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedAssignmentsInput = {
@@ -1200,6 +1256,8 @@ export type UserUncheckedUpdateWithoutCreatedAssignmentsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateWithoutParcelStatusEventsInput = {
@@ -1233,6 +1291,8 @@ export type UserCreateWithoutParcelStatusEventsInput = {
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutParcelStatusEventsInput = {
@@ -1266,6 +1326,8 @@ export type UserUncheckedCreateWithoutParcelStatusEventsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutParcelStatusEventsInput = {
@@ -1315,6 +1377,8 @@ export type UserUpdateWithoutParcelStatusEventsInput = {
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutParcelStatusEventsInput = {
@@ -1348,6 +1412,8 @@ export type UserUncheckedUpdateWithoutParcelStatusEventsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateWithoutDeliveryProofsInput = {
@@ -1381,6 +1447,8 @@ export type UserCreateWithoutDeliveryProofsInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventCreateNestedManyWithoutActorInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutDeliveryProofsInput = {
@@ -1414,6 +1482,8 @@ export type UserUncheckedCreateWithoutDeliveryProofsInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedCreateNestedManyWithoutActorInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutDeliveryProofsInput = {
@@ -1463,6 +1533,8 @@ export type UserUpdateWithoutDeliveryProofsInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventUpdateManyWithoutActorNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeliveryProofsInput = {
@@ -1496,6 +1568,8 @@ export type UserUncheckedUpdateWithoutDeliveryProofsInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedUpdateManyWithoutActorNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateWithoutMerchantProfileInput = {
@@ -1529,6 +1603,8 @@ export type UserCreateWithoutMerchantProfileInput = {
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutMerchantProfileInput = {
@@ -1562,6 +1638,8 @@ export type UserUncheckedCreateWithoutMerchantProfileInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutMerchantProfileInput = {
@@ -1611,6 +1689,8 @@ export type UserUpdateWithoutMerchantProfileInput = {
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMerchantProfileInput = {
@@ -1644,6 +1724,8 @@ export type UserUncheckedUpdateWithoutMerchantProfileInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateWithoutMerchantBusinessUpdateRequestsInput = {
@@ -1677,6 +1759,8 @@ export type UserCreateWithoutMerchantBusinessUpdateRequestsInput = {
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutMerchantBusinessUpdateRequestsInput = {
@@ -1710,6 +1794,8 @@ export type UserUncheckedCreateWithoutMerchantBusinessUpdateRequestsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutMerchantBusinessUpdateRequestsInput = {
@@ -1759,6 +1845,8 @@ export type UserUpdateWithoutMerchantBusinessUpdateRequestsInput = {
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMerchantBusinessUpdateRequestsInput = {
@@ -1792,6 +1880,8 @@ export type UserUncheckedUpdateWithoutMerchantBusinessUpdateRequestsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateWithoutCourierProfileInput = {
@@ -1825,6 +1915,8 @@ export type UserCreateWithoutCourierProfileInput = {
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutCourierProfileInput = {
@@ -1858,6 +1950,8 @@ export type UserUncheckedCreateWithoutCourierProfileInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutCourierProfileInput = {
@@ -1907,6 +2001,8 @@ export type UserUpdateWithoutCourierProfileInput = {
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCourierProfileInput = {
@@ -1940,6 +2036,8 @@ export type UserUncheckedUpdateWithoutCourierProfileInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateWithoutMerchantOrdersInput = {
@@ -1973,6 +2071,8 @@ export type UserCreateWithoutMerchantOrdersInput = {
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutMerchantOrdersInput = {
@@ -2006,6 +2106,8 @@ export type UserUncheckedCreateWithoutMerchantOrdersInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutMerchantOrdersInput = {
@@ -2055,6 +2157,8 @@ export type UserUpdateWithoutMerchantOrdersInput = {
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMerchantOrdersInput = {
@@ -2088,6 +2192,8 @@ export type UserUncheckedUpdateWithoutMerchantOrdersInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateWithoutParcelsInput = {
@@ -2121,6 +2227,8 @@ export type UserCreateWithoutParcelsInput = {
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutParcelsInput = {
@@ -2154,6 +2262,8 @@ export type UserUncheckedCreateWithoutParcelsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutParcelsInput = {
@@ -2203,6 +2313,8 @@ export type UserUpdateWithoutParcelsInput = {
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutParcelsInput = {
@@ -2236,6 +2348,320 @@ export type UserUncheckedUpdateWithoutParcelsInput = {
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
+}
+
+export type UserCreateWithoutApiKeysInput = {
+  id?: string
+  email: string
+  fullName: string
+  phoneNumber?: string | null
+  passwordHash?: string | null
+  role?: $Enums.Role
+  approvalStatus?: $Enums.ApprovalStatus
+  isActive?: boolean
+  googleSubject?: string | null
+  twoFactorEnabled?: boolean
+  deliveryStatusNotifications?: boolean
+  failedDeliveryNotifications?: boolean
+  storeConnectionNotifications?: boolean
+  language?: string
+  timeZone?: string
+  reviewedAt?: Date | string | null
+  reviewedBy?: string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  merchantProfile?: Prisma.MerchantProfileCreateNestedOneWithoutUserInput
+  merchantBusinessUpdateRequests?: Prisma.MerchantBusinessUpdateRequestCreateNestedManyWithoutMerchantInput
+  courierProfile?: Prisma.CourierProfileCreateNestedOneWithoutUserInput
+  merchantOrders?: Prisma.MerchantOrderCreateNestedManyWithoutMerchantInput
+  parcels?: Prisma.ParcelCreateNestedManyWithoutCustomerInput
+  courierAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutCourierInput
+  createdAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutAssignedByInput
+  parcelStatusEvents?: Prisma.ParcelStatusEventCreateNestedManyWithoutActorInput
+  deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
+  webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
+}
+
+export type UserUncheckedCreateWithoutApiKeysInput = {
+  id?: string
+  email: string
+  fullName: string
+  phoneNumber?: string | null
+  passwordHash?: string | null
+  role?: $Enums.Role
+  approvalStatus?: $Enums.ApprovalStatus
+  isActive?: boolean
+  googleSubject?: string | null
+  twoFactorEnabled?: boolean
+  deliveryStatusNotifications?: boolean
+  failedDeliveryNotifications?: boolean
+  storeConnectionNotifications?: boolean
+  language?: string
+  timeZone?: string
+  reviewedAt?: Date | string | null
+  reviewedBy?: string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  merchantProfile?: Prisma.MerchantProfileUncheckedCreateNestedOneWithoutUserInput
+  merchantBusinessUpdateRequests?: Prisma.MerchantBusinessUpdateRequestUncheckedCreateNestedManyWithoutMerchantInput
+  courierProfile?: Prisma.CourierProfileUncheckedCreateNestedOneWithoutUserInput
+  merchantOrders?: Prisma.MerchantOrderUncheckedCreateNestedManyWithoutMerchantInput
+  parcels?: Prisma.ParcelUncheckedCreateNestedManyWithoutCustomerInput
+  courierAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutCourierInput
+  createdAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedCreateNestedManyWithoutActorInput
+  deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
+  webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
+}
+
+export type UserCreateOrConnectWithoutApiKeysInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutApiKeysInput, Prisma.UserUncheckedCreateWithoutApiKeysInput>
+}
+
+export type UserUpsertWithoutApiKeysInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutApiKeysInput, Prisma.UserUncheckedUpdateWithoutApiKeysInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutApiKeysInput, Prisma.UserUncheckedCreateWithoutApiKeysInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutApiKeysInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutApiKeysInput, Prisma.UserUncheckedUpdateWithoutApiKeysInput>
+}
+
+export type UserUpdateWithoutApiKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  approvalStatus?: Prisma.EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryStatusNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedDeliveryNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeConnectionNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  merchantProfile?: Prisma.MerchantProfileUpdateOneWithoutUserNestedInput
+  merchantBusinessUpdateRequests?: Prisma.MerchantBusinessUpdateRequestUpdateManyWithoutMerchantNestedInput
+  courierProfile?: Prisma.CourierProfileUpdateOneWithoutUserNestedInput
+  merchantOrders?: Prisma.MerchantOrderUpdateManyWithoutMerchantNestedInput
+  parcels?: Prisma.ParcelUpdateManyWithoutCustomerNestedInput
+  courierAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutCourierNestedInput
+  createdAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutAssignedByNestedInput
+  parcelStatusEvents?: Prisma.ParcelStatusEventUpdateManyWithoutActorNestedInput
+  deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
+  webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
+}
+
+export type UserUncheckedUpdateWithoutApiKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  approvalStatus?: Prisma.EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryStatusNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedDeliveryNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeConnectionNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  merchantProfile?: Prisma.MerchantProfileUncheckedUpdateOneWithoutUserNestedInput
+  merchantBusinessUpdateRequests?: Prisma.MerchantBusinessUpdateRequestUncheckedUpdateManyWithoutMerchantNestedInput
+  courierProfile?: Prisma.CourierProfileUncheckedUpdateOneWithoutUserNestedInput
+  merchantOrders?: Prisma.MerchantOrderUncheckedUpdateManyWithoutMerchantNestedInput
+  parcels?: Prisma.ParcelUncheckedUpdateManyWithoutCustomerNestedInput
+  courierAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutCourierNestedInput
+  createdAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedUpdateManyWithoutActorNestedInput
+  deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
+  webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
+}
+
+export type UserCreateWithoutMerchantApiIdempotencyKeysInput = {
+  id?: string
+  email: string
+  fullName: string
+  phoneNumber?: string | null
+  passwordHash?: string | null
+  role?: $Enums.Role
+  approvalStatus?: $Enums.ApprovalStatus
+  isActive?: boolean
+  googleSubject?: string | null
+  twoFactorEnabled?: boolean
+  deliveryStatusNotifications?: boolean
+  failedDeliveryNotifications?: boolean
+  storeConnectionNotifications?: boolean
+  language?: string
+  timeZone?: string
+  reviewedAt?: Date | string | null
+  reviewedBy?: string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  merchantProfile?: Prisma.MerchantProfileCreateNestedOneWithoutUserInput
+  merchantBusinessUpdateRequests?: Prisma.MerchantBusinessUpdateRequestCreateNestedManyWithoutMerchantInput
+  courierProfile?: Prisma.CourierProfileCreateNestedOneWithoutUserInput
+  merchantOrders?: Prisma.MerchantOrderCreateNestedManyWithoutMerchantInput
+  parcels?: Prisma.ParcelCreateNestedManyWithoutCustomerInput
+  courierAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutCourierInput
+  createdAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutAssignedByInput
+  parcelStatusEvents?: Prisma.ParcelStatusEventCreateNestedManyWithoutActorInput
+  deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
+  webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+}
+
+export type UserUncheckedCreateWithoutMerchantApiIdempotencyKeysInput = {
+  id?: string
+  email: string
+  fullName: string
+  phoneNumber?: string | null
+  passwordHash?: string | null
+  role?: $Enums.Role
+  approvalStatus?: $Enums.ApprovalStatus
+  isActive?: boolean
+  googleSubject?: string | null
+  twoFactorEnabled?: boolean
+  deliveryStatusNotifications?: boolean
+  failedDeliveryNotifications?: boolean
+  storeConnectionNotifications?: boolean
+  language?: string
+  timeZone?: string
+  reviewedAt?: Date | string | null
+  reviewedBy?: string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  merchantProfile?: Prisma.MerchantProfileUncheckedCreateNestedOneWithoutUserInput
+  merchantBusinessUpdateRequests?: Prisma.MerchantBusinessUpdateRequestUncheckedCreateNestedManyWithoutMerchantInput
+  courierProfile?: Prisma.CourierProfileUncheckedCreateNestedOneWithoutUserInput
+  merchantOrders?: Prisma.MerchantOrderUncheckedCreateNestedManyWithoutMerchantInput
+  parcels?: Prisma.ParcelUncheckedCreateNestedManyWithoutCustomerInput
+  courierAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutCourierInput
+  createdAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedCreateNestedManyWithoutActorInput
+  deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
+  webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+}
+
+export type UserCreateOrConnectWithoutMerchantApiIdempotencyKeysInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMerchantApiIdempotencyKeysInput, Prisma.UserUncheckedCreateWithoutMerchantApiIdempotencyKeysInput>
+}
+
+export type UserUpsertWithoutMerchantApiIdempotencyKeysInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMerchantApiIdempotencyKeysInput, Prisma.UserUncheckedUpdateWithoutMerchantApiIdempotencyKeysInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMerchantApiIdempotencyKeysInput, Prisma.UserUncheckedCreateWithoutMerchantApiIdempotencyKeysInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMerchantApiIdempotencyKeysInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMerchantApiIdempotencyKeysInput, Prisma.UserUncheckedUpdateWithoutMerchantApiIdempotencyKeysInput>
+}
+
+export type UserUpdateWithoutMerchantApiIdempotencyKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  approvalStatus?: Prisma.EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryStatusNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedDeliveryNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeConnectionNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  merchantProfile?: Prisma.MerchantProfileUpdateOneWithoutUserNestedInput
+  merchantBusinessUpdateRequests?: Prisma.MerchantBusinessUpdateRequestUpdateManyWithoutMerchantNestedInput
+  courierProfile?: Prisma.CourierProfileUpdateOneWithoutUserNestedInput
+  merchantOrders?: Prisma.MerchantOrderUpdateManyWithoutMerchantNestedInput
+  parcels?: Prisma.ParcelUpdateManyWithoutCustomerNestedInput
+  courierAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutCourierNestedInput
+  createdAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutAssignedByNestedInput
+  parcelStatusEvents?: Prisma.ParcelStatusEventUpdateManyWithoutActorNestedInput
+  deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
+  webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMerchantApiIdempotencyKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  approvalStatus?: Prisma.EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryStatusNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedDeliveryNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  storeConnectionNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  merchantProfile?: Prisma.MerchantProfileUncheckedUpdateOneWithoutUserNestedInput
+  merchantBusinessUpdateRequests?: Prisma.MerchantBusinessUpdateRequestUncheckedUpdateManyWithoutMerchantNestedInput
+  courierProfile?: Prisma.CourierProfileUncheckedUpdateOneWithoutUserNestedInput
+  merchantOrders?: Prisma.MerchantOrderUncheckedUpdateManyWithoutMerchantNestedInput
+  parcels?: Prisma.ParcelUncheckedUpdateManyWithoutCustomerNestedInput
+  courierAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutCourierNestedInput
+  createdAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedUpdateManyWithoutActorNestedInput
+  deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
+  webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateWithoutWebhookEndpointInput = {
@@ -2269,6 +2695,8 @@ export type UserCreateWithoutWebhookEndpointInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventCreateNestedManyWithoutActorInput
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutWebhookEndpointInput = {
@@ -2302,6 +2730,8 @@ export type UserUncheckedCreateWithoutWebhookEndpointInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedCreateNestedManyWithoutActorInput
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutWebhookEndpointInput = {
@@ -2351,6 +2781,8 @@ export type UserUpdateWithoutWebhookEndpointInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventUpdateManyWithoutActorNestedInput
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebhookEndpointInput = {
@@ -2384,6 +2816,8 @@ export type UserUncheckedUpdateWithoutWebhookEndpointInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedUpdateManyWithoutActorNestedInput
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -2417,6 +2851,8 @@ export type UserCreateWithoutNotificationsInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventCreateNestedManyWithoutActorInput
   deliveryProofs?: Prisma.DeliveryProofCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointCreateNestedOneWithoutMerchantInput
+  apiKeys?: Prisma.ApiKeyCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyCreateNestedManyWithoutMerchantInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -2450,6 +2886,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedCreateNestedManyWithoutActorInput
   deliveryProofs?: Prisma.DeliveryProofUncheckedCreateNestedManyWithoutCourierInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedCreateNestedOneWithoutMerchantInput
+  apiKeys?: Prisma.ApiKeyUncheckedCreateNestedManyWithoutMerchantInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedCreateNestedManyWithoutMerchantInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -2499,6 +2937,8 @@ export type UserUpdateWithoutNotificationsInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventUpdateManyWithoutActorNestedInput
   deliveryProofs?: Prisma.DeliveryProofUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUpdateOneWithoutMerchantNestedInput
+  apiKeys?: Prisma.ApiKeyUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUpdateManyWithoutMerchantNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -2532,6 +2972,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   parcelStatusEvents?: Prisma.ParcelStatusEventUncheckedUpdateManyWithoutActorNestedInput
   deliveryProofs?: Prisma.DeliveryProofUncheckedUpdateManyWithoutCourierNestedInput
   webhookEndpoint?: Prisma.WebhookEndpointUncheckedUpdateOneWithoutMerchantNestedInput
+  apiKeys?: Prisma.ApiKeyUncheckedUpdateManyWithoutMerchantNestedInput
+  merchantApiIdempotencyKeys?: Prisma.MerchantApiIdempotencyKeyUncheckedUpdateManyWithoutMerchantNestedInput
 }
 
 
@@ -2548,6 +2990,8 @@ export type UserCountOutputType = {
   parcelStatusEvents: number
   deliveryProofs: number
   notifications: number
+  apiKeys: number
+  merchantApiIdempotencyKeys: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2559,6 +3003,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   parcelStatusEvents?: boolean | UserCountOutputTypeCountParcelStatusEventsArgs
   deliveryProofs?: boolean | UserCountOutputTypeCountDeliveryProofsArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+  apiKeys?: boolean | UserCountOutputTypeCountApiKeysArgs
+  merchantApiIdempotencyKeys?: boolean | UserCountOutputTypeCountMerchantApiIdempotencyKeysArgs
 }
 
 /**
@@ -2627,6 +3073,20 @@ export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.NotificationWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountApiKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApiKeyWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMerchantApiIdempotencyKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MerchantApiIdempotencyKeyWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2660,6 +3120,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   deliveryProofs?: boolean | Prisma.User$deliveryProofsArgs<ExtArgs>
   webhookEndpoint?: boolean | Prisma.User$webhookEndpointArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  apiKeys?: boolean | Prisma.User$apiKeysArgs<ExtArgs>
+  merchantApiIdempotencyKeys?: boolean | Prisma.User$merchantApiIdempotencyKeysArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2745,6 +3207,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   deliveryProofs?: boolean | Prisma.User$deliveryProofsArgs<ExtArgs>
   webhookEndpoint?: boolean | Prisma.User$webhookEndpointArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  apiKeys?: boolean | Prisma.User$apiKeysArgs<ExtArgs>
+  merchantApiIdempotencyKeys?: boolean | Prisma.User$merchantApiIdempotencyKeysArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2764,6 +3228,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     deliveryProofs: Prisma.$DeliveryProofPayload<ExtArgs>[]
     webhookEndpoint: Prisma.$WebhookEndpointPayload<ExtArgs> | null
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    apiKeys: Prisma.$ApiKeyPayload<ExtArgs>[]
+    merchantApiIdempotencyKeys: Prisma.$MerchantApiIdempotencyKeyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3191,6 +3657,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   deliveryProofs<T extends Prisma.User$deliveryProofsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$deliveryProofsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryProofPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   webhookEndpoint<T extends Prisma.User$webhookEndpointArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$webhookEndpointArgs<ExtArgs>>): Prisma.Prisma__WebhookEndpointClient<runtime.Types.Result.GetResult<Prisma.$WebhookEndpointPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  apiKeys<T extends Prisma.User$apiKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$apiKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  merchantApiIdempotencyKeys<T extends Prisma.User$merchantApiIdempotencyKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$merchantApiIdempotencyKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MerchantApiIdempotencyKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3879,6 +4347,54 @@ export type User$notificationsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
+}
+
+/**
+ * User.apiKeys
+ */
+export type User$apiKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApiKey
+   */
+  select?: Prisma.ApiKeySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApiKey
+   */
+  omit?: Prisma.ApiKeyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApiKeyInclude<ExtArgs> | null
+  where?: Prisma.ApiKeyWhereInput
+  orderBy?: Prisma.ApiKeyOrderByWithRelationInput | Prisma.ApiKeyOrderByWithRelationInput[]
+  cursor?: Prisma.ApiKeyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApiKeyScalarFieldEnum | Prisma.ApiKeyScalarFieldEnum[]
+}
+
+/**
+ * User.merchantApiIdempotencyKeys
+ */
+export type User$merchantApiIdempotencyKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MerchantApiIdempotencyKey
+   */
+  select?: Prisma.MerchantApiIdempotencyKeySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MerchantApiIdempotencyKey
+   */
+  omit?: Prisma.MerchantApiIdempotencyKeyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MerchantApiIdempotencyKeyInclude<ExtArgs> | null
+  where?: Prisma.MerchantApiIdempotencyKeyWhereInput
+  orderBy?: Prisma.MerchantApiIdempotencyKeyOrderByWithRelationInput | Prisma.MerchantApiIdempotencyKeyOrderByWithRelationInput[]
+  cursor?: Prisma.MerchantApiIdempotencyKeyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MerchantApiIdempotencyKeyScalarFieldEnum | Prisma.MerchantApiIdempotencyKeyScalarFieldEnum[]
 }
 
 /**
