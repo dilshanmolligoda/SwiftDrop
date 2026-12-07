@@ -79,6 +79,18 @@ export type OutboxEvent = Prisma.OutboxEventModel
  */
 export type ProcessedEvent = Prisma.ProcessedEventModel
 /**
+ * Model ApiKey
+ * Key a merchant's own system sends in X-API-Key to call the merchant API.
+ * Only a peppered HMAC-SHA256 of the key is stored (merchant-integration/domain/api-key.ts).
+ */
+export type ApiKey = Prisma.ApiKeyModel
+/**
+ * Model MerchantApiIdempotencyKey
+ * Response of a merchant API request sent with an Idempotency-Key, so a retry
+ * of the same request gets the same answer instead of creating a duplicate.
+ */
+export type MerchantApiIdempotencyKey = Prisma.MerchantApiIdempotencyKeyModel
+/**
  * Model WebhookEndpoint
  * One webhook URL per merchant. The signing secret is AES-256-GCM encrypted
  * (merchant-integration/domain/webhook-secret.ts), never stored in plain text.

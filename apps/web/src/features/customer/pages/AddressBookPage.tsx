@@ -55,7 +55,7 @@ const INITIAL_FORM_FIELDS: AddressFormFields = {
  * Adheres to SOLID, DRY, and explicit naming guidelines.
  */
 export const AddressBookPage: React.FC = () => {
-  const { metrics, openCreateModal } = useCustomerDeliveries()
+  const { metrics } = useCustomerDeliveries()
   const { profile } = useCustomerProfile()
 
   const userKey = profile.email
@@ -338,14 +338,7 @@ export const AddressBookPage: React.FC = () => {
             Save addresses for faster delivery bookings.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="address-book-header__cta-btn"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          <span>Create delivery</span>
-        </button>
+       
       </div>
 
       {/* Global Status Banner */}

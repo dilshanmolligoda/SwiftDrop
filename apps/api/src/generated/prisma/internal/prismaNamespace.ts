@@ -409,6 +409,8 @@ export const ModelName = {
   ParcelStatusHistory: 'ParcelStatusHistory',
   OutboxEvent: 'OutboxEvent',
   ProcessedEvent: 'ProcessedEvent',
+  ApiKey: 'ApiKey',
+  MerchantApiIdempotencyKey: 'MerchantApiIdempotencyKey',
   WebhookEndpoint: 'WebhookEndpoint',
   WebhookDelivery: 'WebhookDelivery',
   Notification: 'Notification'
@@ -427,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "deliveryAssignment" | "parcelStatusEvent" | "deliveryProof" | "merchantProfile" | "merchantBusinessUpdateRequest" | "courierProfile" | "merchantOrder" | "parcel" | "parcelStatusHistory" | "outboxEvent" | "processedEvent" | "webhookEndpoint" | "webhookDelivery" | "notification"
+    modelProps: "user" | "deliveryAssignment" | "parcelStatusEvent" | "deliveryProof" | "merchantProfile" | "merchantBusinessUpdateRequest" | "courierProfile" | "merchantOrder" | "parcel" | "parcelStatusHistory" | "outboxEvent" | "processedEvent" | "apiKey" | "merchantApiIdempotencyKey" | "webhookEndpoint" | "webhookDelivery" | "notification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1319,6 +1321,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ApiKey: {
+      payload: Prisma.$ApiKeyPayload<ExtArgs>
+      fields: Prisma.ApiKeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ApiKeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ApiKeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload>
+        }
+        findFirst: {
+          args: Prisma.ApiKeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ApiKeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload>
+        }
+        findMany: {
+          args: Prisma.ApiKeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload>[]
+        }
+        create: {
+          args: Prisma.ApiKeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload>
+        }
+        createMany: {
+          args: Prisma.ApiKeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ApiKeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload>[]
+        }
+        delete: {
+          args: Prisma.ApiKeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload>
+        }
+        update: {
+          args: Prisma.ApiKeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.ApiKeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ApiKeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ApiKeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.ApiKeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiKeyPayload>
+        }
+        aggregate: {
+          args: Prisma.ApiKeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateApiKey>
+        }
+        groupBy: {
+          args: Prisma.ApiKeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ApiKeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ApiKeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ApiKeyCountAggregateOutputType> | number
+        }
+      }
+    }
+    MerchantApiIdempotencyKey: {
+      payload: Prisma.$MerchantApiIdempotencyKeyPayload<ExtArgs>
+      fields: Prisma.MerchantApiIdempotencyKeyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MerchantApiIdempotencyKeyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MerchantApiIdempotencyKeyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload>
+        }
+        findFirst: {
+          args: Prisma.MerchantApiIdempotencyKeyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MerchantApiIdempotencyKeyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload>
+        }
+        findMany: {
+          args: Prisma.MerchantApiIdempotencyKeyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload>[]
+        }
+        create: {
+          args: Prisma.MerchantApiIdempotencyKeyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload>
+        }
+        createMany: {
+          args: Prisma.MerchantApiIdempotencyKeyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MerchantApiIdempotencyKeyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload>[]
+        }
+        delete: {
+          args: Prisma.MerchantApiIdempotencyKeyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload>
+        }
+        update: {
+          args: Prisma.MerchantApiIdempotencyKeyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload>
+        }
+        deleteMany: {
+          args: Prisma.MerchantApiIdempotencyKeyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MerchantApiIdempotencyKeyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MerchantApiIdempotencyKeyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload>[]
+        }
+        upsert: {
+          args: Prisma.MerchantApiIdempotencyKeyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MerchantApiIdempotencyKeyPayload>
+        }
+        aggregate: {
+          args: Prisma.MerchantApiIdempotencyKeyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMerchantApiIdempotencyKey>
+        }
+        groupBy: {
+          args: Prisma.MerchantApiIdempotencyKeyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MerchantApiIdempotencyKeyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MerchantApiIdempotencyKeyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MerchantApiIdempotencyKeyCountAggregateOutputType> | number
+        }
+      }
+    }
     WebhookEndpoint: {
       payload: Prisma.$WebhookEndpointPayload<ExtArgs>
       fields: Prisma.WebhookEndpointFieldRefs
@@ -1779,6 +1929,33 @@ export const ProcessedEventScalarFieldEnum = {
 } as const
 
 export type ProcessedEventScalarFieldEnum = (typeof ProcessedEventScalarFieldEnum)[keyof typeof ProcessedEventScalarFieldEnum]
+
+
+export const ApiKeyScalarFieldEnum = {
+  id: 'id',
+  merchantUserId: 'merchantUserId',
+  name: 'name',
+  keyPrefix: 'keyPrefix',
+  keyHash: 'keyHash',
+  lastUsedAt: 'lastUsedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof ApiKeyScalarFieldEnum]
+
+
+export const MerchantApiIdempotencyKeyScalarFieldEnum = {
+  id: 'id',
+  merchantUserId: 'merchantUserId',
+  key: 'key',
+  requestHash: 'requestHash',
+  responseStatus: 'responseStatus',
+  responseBody: 'responseBody',
+  createdAt: 'createdAt'
+} as const
+
+export type MerchantApiIdempotencyKeyScalarFieldEnum = (typeof MerchantApiIdempotencyKeyScalarFieldEnum)[keyof typeof MerchantApiIdempotencyKeyScalarFieldEnum]
 
 
 export const WebhookEndpointScalarFieldEnum = {
@@ -2298,6 +2475,8 @@ export type GlobalOmitConfig = {
   parcelStatusHistory?: Prisma.ParcelStatusHistoryOmit
   outboxEvent?: Prisma.OutboxEventOmit
   processedEvent?: Prisma.ProcessedEventOmit
+  apiKey?: Prisma.ApiKeyOmit
+  merchantApiIdempotencyKey?: Prisma.MerchantApiIdempotencyKeyOmit
   webhookEndpoint?: Prisma.WebhookEndpointOmit
   webhookDelivery?: Prisma.WebhookDeliveryOmit
   notification?: Prisma.NotificationOmit

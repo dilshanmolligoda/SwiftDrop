@@ -1,0 +1,355 @@
+/* Same tokens as the other merchant pages (MerchantTrackParcelPage, MerchantWebhookPage). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
+}
+
+.heading h1 {
+  margin: 0 0 4px;
+  color: #101828;
+  font-size: 1.75rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.heading p,
+.muted {
+  margin: 0;
+  color: #75839a;
+  font-size: 0.8125rem;
+}
+
+.heading p {
+  font-size: 0.925rem;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepper li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #e7ecf2;
+  border-radius: 10px;
+  background: #fff;
+  color: #75839a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.stepIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f2f4f7;
+}
+
+.stepper .current {
+  border-color: #7fc5a3;
+  color: #0d5e36;
+}
+
+.stepper .current .stepIcon {
+  background: #0d5e36;
+  color: #fff;
+}
+
+.stepper .done {
+  color: #05603a;
+}
+
+.stepper .done .stepIcon {
+  background: #ecfdf3;
+  color: #05603a;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid #e7ecf2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(18 38 63 / 2%);
+  color-scheme: light;
+}
+
+.card h1,
+.card h2 {
+  margin: 0;
+  color: #101828;
+  font-size: 1.1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label,
+.sizes legend {
+  color: #344054;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.optional {
+  color: #98a2b3;
+  font-weight: 400;
+}
+
+.field input,
+.field textarea {
+  padding: 9px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  color: #101828;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: #fda29b;
+}
+
+.fieldError {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.8125rem;
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sizes legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.sizes label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.sizes label:focus-within {
+  outline: 2px solid #7fc5a3;
+  outline-offset: 1px;
+}
+
+.sizes input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sizes strong {
+  color: #101828;
+  font-size: 0.9rem;
+}
+
+.sizes span {
+  color: #75839a;
+  font-size: 0.75rem;
+}
+
+.sizes .sizeSelected {
+  border-color: #0d5e36;
+  background: #f3fbf6;
+}
+
+.summary {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.summary div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+}
+
+.summary dt {
+  color: #75839a;
+  font-size: 0.8125rem;
+}
+
+.summary dd {
+  margin: 0;
+  color: #101828;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.quoteRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #344054;
+  font-size: 0.875rem;
+}
+
+.quoteTotal {
+  padding-top: 8px;
+  border-top: 1px solid #e4e9f0;
+  color: #101828;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.primary,
+.secondary,
+.ghost,
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary,
+.secondary {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.primary {
+  border: 1px solid #0d5e36;
+  background: #0d5e36;
+  color: #fff;
+}
+
+.secondary {
+  border: 1px solid #d0d5dd;
+  background: #fff;
+  color: #344054;
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ghost {
+  padding: 4px 8px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  background: #fff;
+  color: #344054;
+  font-size: 0.75rem;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b42318;
+  text-decoration: underline;
+}
+
+.success {
+  align-items: flex-start;
+}
+
+.successIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ecfdf3;
+  color: #05603a;
+}
+
+.tracking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Overrides the app-wide dark code style so the number stays readable. */
+.tracking code {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f2f4f7;
+  color: #101828;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 640px) {
+  .stepper {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sizes {
+    grid-template-columns: 1fr;
+  }
+
+  .summary div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

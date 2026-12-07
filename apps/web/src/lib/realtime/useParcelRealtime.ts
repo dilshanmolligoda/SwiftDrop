@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   isNewerUpdate,
+  isParcelStatus,
   RealtimeClientEvent,
   RealtimeServerEvent,
   type PublicRealtimeParcelUpdateV1,
@@ -14,12 +15,23 @@ export type RealtimeState = 'off' | 'connecting' | 'live' | 'reconnecting'
 
 export type ParcelUpdate = RealtimeParcelUpdateV1 | PublicRealtimeParcelUpdateV1
 
+function isParcelUpdate(value: unknown): value is ParcelUpdate {
+  if (!value || typeof value !== 'object') return false
+  const update = value as Record<string, unknown>
+  return update.version === 1 && typeof update.trackingNumber === 'string' && Boolean(update.trackingNumber) &&
+    isParcelStatus(update.status) && typeof update.occurredAt === 'string' && Number.isFinite(Date.parse(update.occurredAt)) &&
+    typeof update.sequence === 'number' && Number.isSafeInteger(update.sequence) && update.sequence > 0 &&
+    (!('parcelId' in update) || (typeof update.parcelId === 'string' && Boolean(update.parcelId) &&
+      typeof update.eventId === 'string' && Boolean(update.eventId) &&
+      (update.previousStatus === null || isParcelStatus(update.previousStatus))))
+}
+
 export interface UseParcelRealtimeOptions {
   /** What to follow; null/undefined = nothing yet (the hook stays idle). */
   readonly subscription: RealtimeSubscription | null | undefined
   /**
-   * Called for every newer update — and after every reconnect, because updates
-   * sent while offline are not replayed. Re-read the data over REST here.
+   * Called for every newer update and after each acknowledged subscription,
+   * including the first connection. Re-read REST to recover any missed updates.
    */
   readonly onChange: (update: ParcelUpdate | null) => void
 }
@@ -40,7 +52,7 @@ export function useParcelRealtime({ subscription, onChange }: UseParcelRealtimeO
   readonly state: RealtimeState
 } {
   // Reported only while there is something to follow (see the return value).
-  const [state, setState] = useState<RealtimeState>('connecting')
+  const [connection, setConnection] = useState<{ key: string | null; state: RealtimeState }>({ key: null, state: 'connecting' })
   const onChangeRef = useRef(onChange)
   useEffect(() => {
     onChangeRef.current = onChange
@@ -58,28 +70,50 @@ export function useParcelRealtime({ subscription, onChange }: UseParcelRealtimeO
     if (!target) return
     const socket = acquireSocket()
     let last: { sequence: number } | null = null
+    let active = true
+    let subscribed = false
+    let attempt = 0
     let everConnected = false
+    const setState = (state: RealtimeState) => setConnection({ key, state })
 
     const subscribe = () => {
+      const currentAttempt = ++attempt
       socket
         .timeout(5_000)
         .emitWithAck(RealtimeClientEvent.SUBSCRIBE, target)
-        .then((ack: RealtimeAck) => setState(ack.ok ? 'live' : 'off'))
-        .catch(() => setState('reconnecting'))
+        .then((ack: RealtimeAck) => {
+          if (!active || currentAttempt !== attempt || !socket.connected) return
+          subscribed = ack?.ok === true
+          setState(subscribed ? 'live' : 'off')
+          // Joining the room first closes both the initial REST-to-subscribe
+          // gap and reconnect gaps. The page coordinates overlapping REST reads.
+          if (subscribed) onChangeRef.current(null)
+        })
+        .catch(() => {
+          if (!active || currentAttempt !== attempt || !socket.connected) return
+          subscribed = false
+          setState('reconnecting')
+        })
     }
     const onConnect = () => {
-      subscribe()
-      // After a reconnect the page may have missed updates: re-read once.
-      if (everConnected) onChangeRef.current(null)
+      if (!active) return
+      subscribed = false
+      setState(everConnected ? 'reconnecting' : 'connecting')
       everConnected = true
+      subscribe()
     }
-    const onDisconnect = () => setState('reconnecting')
+    const onDisconnect = () => {
+      if (!active) return
+      attempt++
+      subscribed = false
+      setState('reconnecting')
+    }
     const matches = (update: ParcelUpdate) =>
       target.scope === 'parcel'
         ? 'parcelId' in update && update.parcelId === target.parcelId
-        : update.trackingNumber === target.trackingNumber.trim().toUpperCase()
-    const onUpdate = (update: ParcelUpdate) => {
-      if (!matches(update) || !isNewerUpdate(last, update)) return
+        : !('parcelId' in update) && update.trackingNumber === target.trackingNumber.trim().toUpperCase()
+    const onUpdate = (update: unknown) => {
+      if (!active || !subscribed || !isParcelUpdate(update) || !matches(update) || !isNewerUpdate(last, update)) return
       last = update
       onChangeRef.current(update)
     }
@@ -90,12 +124,17 @@ export function useParcelRealtime({ subscription, onChange }: UseParcelRealtimeO
 
     socket.on('connect', onConnect)
     socket.on('disconnect', onDisconnect)
+    socket.on('connect_error', onDisconnect)
     socket.on(event, onUpdate)
     if (socket.connected) onConnect()
 
     return () => {
+      active = false
+      subscribed = false
+      attempt++
       socket.off('connect', onConnect)
       socket.off('disconnect', onDisconnect)
+      socket.off('connect_error', onDisconnect)
       socket.off(event, onUpdate)
       if (socket.connected) socket.emit(RealtimeClientEvent.UNSUBSCRIBE, target)
       releaseSocket()
@@ -104,7 +143,7 @@ export function useParcelRealtime({ subscription, onChange }: UseParcelRealtimeO
     // with the same target (every render) does not re-subscribe.
   }, [key])
 
-  return { state: key ? state : 'off' }
+  return { state: key ? connection.key === key ? connection.state : 'connecting' : 'off' }
 }
 
 /** Inverse of the `key` built above. */

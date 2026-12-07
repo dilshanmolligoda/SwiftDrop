@@ -4,7 +4,6 @@ import {
   Package,
   Truck,
   AlertTriangle,
-  Plus,
   Search,
   CheckCircle,
   AlertCircle,
@@ -70,7 +69,7 @@ function getInitialLinkNotice(): { type: 'success' | 'error'; message: string } 
 
 
 export const CustomerDashboard: React.FC = () => {
-  const { metrics, deliveries, isLoading, error, openCreateModal, refreshDeliveries } = useCustomerDeliveries()
+const { metrics, deliveries, isLoading, error, refreshDeliveries } = useCustomerDeliveries()
   const [linkNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(
     getInitialLinkNotice,
   )
@@ -155,14 +154,7 @@ export const CustomerDashboard: React.FC = () => {
             Track active parcels and plan your next delivery.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="customer-dashboard__cta-btn"
-        >
-          <Plus className="w-4 h-4 mr-1.5" />
-          <span>Create delivery</span>
-        </button>
+       
       </div>
 
       {/* Google OAuth Link Feedback Notification */}
@@ -279,14 +271,8 @@ export const CustomerDashboard: React.FC = () => {
               <p className="empty-deliveries-subtitle">
                 {isLoading || error ? 'Refresh your deliveries to check their latest status.' : 'You haven\'t scheduled any deliveries yet. Click "Create delivery" to book your first courier pickup!'}
               </p>
-              <button
-                type="button"
-                onClick={openCreateModal}
-                className="empty-deliveries-btn"
-              >
-                <Plus className="w-4 h-4 mr-1.5" />
-                <span>Create delivery</span>
-              </button>
+              
+               
             </div>
           ) : (
             activeDeliveriesList.map((delivery) => {
