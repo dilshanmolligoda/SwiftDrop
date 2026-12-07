@@ -6,7 +6,7 @@ import {
   AlertTriangle,
   CheckCircle,
   ChevronRight,
-  Plus,
+
   X,
   Bell,
   ArrowRight,
@@ -112,7 +112,7 @@ function deriveNotifications(
 }
 
 export const NotificationsPage: React.FC = () => {
-  const { metrics, deliveries, openCreateModal } = useCustomerDeliveries()
+  const { metrics, deliveries } = useCustomerDeliveries()
   const { profile } = useCustomerProfile()
   const navigate = useNavigate()
 
@@ -244,14 +244,7 @@ export const NotificationsPage: React.FC = () => {
           <h1 className="notifications-header__title">Notifications</h1>
           <p className="notifications-header__subtitle">Stay up to date with your deliveries.</p>
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="notifications-header__cta-btn"
-        >
-          <Plus className="w-4 h-4 mr-1.5" />
-          <span>Create delivery</span>
-        </button>
+       
       </div>
 
       {/* Row of 3 Metric Cards */}
@@ -503,10 +496,10 @@ export const NotificationsPage: React.FC = () => {
                   setSelectedNotification(null)
                   navigate('/customer/dashboard')
                 }}
-                className="modal-btn-primary"
+                className="modal-btn-primary notifications-dashboard-button"
               >
                 <span>View on Dashboard</span>
-                <ArrowRight className="w-4 h-4 ml-1.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
