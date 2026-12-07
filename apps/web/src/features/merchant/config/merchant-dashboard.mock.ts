@@ -1,10 +1,6 @@
-export type OrderStatus =
-  | 'Awaiting pickup'
-  | 'Out for delivery'
-  | 'In transit'
-  | 'Picked up'
-  | 'Delivery failed'
-  | 'Delivered'
+import type { MerchantOrderStatus } from '../order-status'
+
+export type OrderStatus = MerchantOrderStatus
 
 export type OrderStatusClass =
   | 'statusAwaiting'
@@ -30,7 +26,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24821',
     recipient: 'Nimal Perera',
     destination: 'Kandy',
-    status: 'Awaiting pickup',
+    status: 'AWAITING_PICKUP',
     statusClass: 'statusAwaiting',
     updated: '5 min ago',
   },
@@ -39,7 +35,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24820',
     recipient: 'Amali Silva',
     destination: 'Galle',
-    status: 'Out for delivery',
+    status: 'OUT_FOR_DELIVERY',
     statusClass: 'statusOutForDelivery',
     updated: '20 min ago',
   },
@@ -48,7 +44,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24819',
     recipient: 'Kavindu Jay',
     destination: 'Colombo',
-    status: 'In transit',
+    status: 'IN_TRANSIT',
     statusClass: 'statusInTransit',
     updated: '1 hour ago',
   },
@@ -57,7 +53,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24818',
     recipient: 'Tharushi De Silva',
     destination: 'Negombo',
-    status: 'Picked up',
+    status: 'PICKED_UP',
     statusClass: 'statusPickedUp',
     updated: '2 hours ago',
   },
@@ -66,7 +62,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24817',
     recipient: 'Dinesh Fernando',
     destination: 'Matara',
-    status: 'Delivery failed',
+    status: 'DELIVERY_FAILED',
     statusClass: 'statusFailed',
     updated: '3 hours ago',
   },
@@ -75,7 +71,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24816',
     recipient: 'Ishara Perera',
     destination: 'Kandy',
-    status: 'Delivered',
+    status: 'DELIVERED',
     statusClass: 'statusDelivered',
     updated: 'Yesterday',
   },
@@ -84,7 +80,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24815',
     recipient: 'Shehan Wijesinghe',
     destination: 'Kurunegala',
-    status: 'In transit',
+    status: 'IN_TRANSIT',
     statusClass: 'statusInTransit',
     updated: 'Yesterday',
   },
@@ -93,7 +89,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24814',
     recipient: 'Ruwani Senanayake',
     destination: 'Jaffna',
-    status: 'Delivered',
+    status: 'DELIVERED',
     statusClass: 'statusDelivered',
     updated: 'Yesterday',
   },
@@ -102,7 +98,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24813',
     recipient: 'Chamath Kumara',
     destination: 'Anuradhapura',
-    status: 'Awaiting pickup',
+    status: 'AWAITING_PICKUP',
     statusClass: 'statusAwaiting',
     updated: '2 days ago',
   },
@@ -111,7 +107,7 @@ export const MERCHANT_DASHBOARD_ORDERS: MerchantOrder[] = [
     trackingNumber: 'SD-24812',
     recipient: 'Dinithi Abeysekara',
     destination: 'Badulla',
-    status: 'Delivered',
+    status: 'DELIVERED',
     statusClass: 'statusDelivered',
     updated: '2 days ago',
   },

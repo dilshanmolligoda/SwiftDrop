@@ -5,6 +5,7 @@ import { PublicParcelReaderAdapter } from './adapters/public-parcel-reader.adapt
 import { PublicTrackingController } from './controllers/public-tracking.controller.js';
 import { PublicTrackingRateLimitGuard } from './guards/public-tracking-rate-limit.guard.js';
 import { PublicTrackingService } from './services/public-tracking.service.js';
+import { BuyerTrackingLinkService } from './services/buyer-tracking-link.service.js';
 import { ParcelsReaderAdapter } from './adapters/parcels-reader.adapter.js';
 import { CustomerDeliveriesController } from './controllers/customer-deliveries.controller.js';
 import { CustomerTrackingController } from './controllers/customer-tracking.controller.js';
@@ -38,6 +39,7 @@ import { ReceiptService } from './receipts/receipt.service.js';
     PublicParcelReaderAdapter,
     { provide: PublicParcelReader, useExisting: PublicParcelReaderAdapter },
     PublicTrackingRateLimitGuard,
+    BuyerTrackingLinkService,
     PublicTrackingService,
     ParcelsReaderAdapter,
     PrismaParcelStatusPolicy,
@@ -46,5 +48,6 @@ import { ReceiptService } from './receipts/receipt.service.js';
     TrackingService,
     DeliveryHistoryService,
   ],
+  exports: [BuyerTrackingLinkService],
 })
 export class TrackingModule {}

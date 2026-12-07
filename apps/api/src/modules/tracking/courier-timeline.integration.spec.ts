@@ -36,25 +36,33 @@ describe('Persisted courier events through real tracking readers (isolated Prism
   let findMany: jest.Mock;
   let findUnique: jest.Mock;
   let records: StoredCustomerParcel[];
-  const fixture = (): StoredCustomerParcel => ({
-    id: 'b67b09cb-fb7a-4281-aef3-9183f76678c7',
-    customerId: OWNER,
-    trackingNumber: NUMBER,
-    status: ParcelStatus.PENDING,
-    senderAddress: 'PRIVATE_PICKUP',
-    recipientAddress: 'PRIVATE_DESTINATION',
-    createdAt: new Date('2026-10-01T00:00:00Z'),
-    updatedAt: new Date('2026-11-02T00:00:00Z'),
-    deliveredAt: null,
-    statusHistory: [
+  const fixture = (): StoredCustomerParcel =>
+    Object.assign(
       {
-        id: 'booking',
+        id: 'b67b09cb-fb7a-4281-aef3-9183f76678c7',
+        customerId: OWNER,
+        trackingNumber: NUMBER,
         status: ParcelStatus.PENDING,
+        senderAddress: 'PRIVATE_PICKUP',
+        recipientAddress: 'Buyer Delivery Address',
         createdAt: new Date('2026-10-01T00:00:00Z'),
+        updatedAt: new Date('2026-11-02T00:00:00Z'),
+        deliveredAt: null,
+        statusHistory: [
+          {
+            id: 'booking',
+            status: ParcelStatus.PENDING,
+            createdAt: new Date('2026-10-01T00:00:00Z'),
+          },
+        ],
+        statusEvents: [],
       },
-    ],
-    statusEvents: [],
-  });
+      {
+        recipientName: 'Buyer Name',
+        packageSize: 'MEDIUM',
+        weightKg: 0.65,
+      },
+    );
 
   beforeAll(async () => {
     findMany = jest.fn();
@@ -149,6 +157,12 @@ describe('Persisted courier events through real tracking readers (isolated Prism
 
   it('reads booking, assignment, pickup, transit and delivery into matching private/public timelines', async () => {
     const parcel = records[0];
+    Object.assign(parcel, {
+      recipientName: 'Buyer Name',
+      packageSize: 'MEDIUM',
+      weightKg: 0.65,
+      merchantOrder: { reference: 'GL-45' },
+    });
     const statuses = [
       ParcelStatus.CREATED,
       ParcelStatus.ASSIGNED,
@@ -196,10 +210,15 @@ describe('Persisted courier events through real tracking readers (isolated Prism
     expect(body.deliveredAt).toBe('2026-11-01T05:00:00.000Z');
     expect(publicResponse.body as unknown).toMatchObject({
       status: 'DELIVERED',
+      orderRef: 'GL-45',
+      recipientName: 'Buyer Name',
+      destination: 'Buyer Delivery Address',
+      packageSize: 'MEDIUM',
+      weightKg: 0.65,
       history: body.history,
     });
     expect(publicResponse.text).not.toMatch(
-      /PRIVATE_|customerId|proof|actor|location|note|sender|recipient|deliveredAt/,
+      /PRIVATE_|customerId|proof|actor|location|note|sender|recipientPhone|senderAddress|recipientAddress|deliveredAt/,
     );
     expect(privateResponse.text).not.toMatch(
       /PRIVATE_COURIER|PRIVATE_PROOF|PRIVATE_NOTE/,

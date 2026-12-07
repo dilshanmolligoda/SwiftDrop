@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { apiRequest } from '../../../api/client'
 import { env } from '../../../lib/env'
+import { useMerchantToast } from '../useMerchantToast'
 import styles from './MerchantPricingPage.module.css'
 
 interface PricingSummary {
@@ -61,36 +62,90 @@ function formatLkr(value: number) {
   })}`
 }
 
-function getLocalDateOffset(days: number) {
+function getUtcDateOffset(days: number) {
   const date = new Date()
-  date.setDate(date.getDate() + days)
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
+  date.setUTCDate(date.getUTCDate() + days)
+  const year = date.getUTCFullYear()
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0')
+  const day = String(date.getUTCDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
+}
+
+function formatDateRange(range: { from: string; to: string }) {
+  const formatDate = (date: string) => new Date(`${date}T00:00:00.000Z`).toLocaleDateString('en-LK', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+  return `${formatDate(range.from)} – ${formatDate(range.to)}`
 }
 
 export default function MerchantPricingPage() {
   const navigate = useNavigate()
   const { date } = useParams()
   const [periodDays, setPeriodDays] = useState(7)
+  const [customRange, setCustomRange] = useState<{ from: string; to: string } | null>(null)
+  const [rangeDraft, setRangeDraft] = useState({ from: '', to: '' })
+  const [isRangeOpen, setIsRangeOpen] = useState(false)
   const [summary, setSummary] = useState<PricingSummary | null>(null)
   const [history, setHistory] = useState<PricingHistory | null>(null)
   const [day, setDay] = useState<PricingDay | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [toast, setToast] = useState<string | null>(null)
+  const { toast, showToast } = useMerchantToast()
+  const dateRangePickerRef = useRef<HTMLDivElement>(null)
 
   const period = useMemo(() => {
-    const to = getLocalDateOffset(0)
-    const from = getLocalDateOffset(-(periodDays - 1))
+    const to = getUtcDateOffset(0)
+    if (customRange) return customRange
+    const from = getUtcDateOffset(-(periodDays - 1))
     return { from, to }
-  }, [periodDays])
+  }, [customRange, periodDays])
+  const isPeriodValid = Boolean(
+    period.from &&
+    period.to &&
+    period.from <= period.to &&
+    period.to <= getUtcDateOffset(0),
+  )
+  const isRangeDraftValid = Boolean(
+    rangeDraft.from &&
+    rangeDraft.to &&
+    rangeDraft.from <= rangeDraft.to &&
+    rangeDraft.to <= getUtcDateOffset(0),
+  )
+
+  useEffect(() => {
+    if (!isRangeOpen) return
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !dateRangePickerRef.current?.contains(event.target)) {
+        setIsRangeOpen(false)
+      }
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsRangeOpen(false)
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isRangeOpen])
 
   useEffect(() => {
     const controller = new AbortController()
 
     const load = async () => {
+      if (!date && !isPeriodValid) {
+        setSummary(null)
+        setHistory(null)
+        return
+      }
+
       try {
+        setLoadError(null)
         if (date) {
           const dayResult = await apiRequest<PricingDay>(
             `/merchant/pricing/days/${encodeURIComponent(date)}`,
@@ -127,7 +182,7 @@ export default function MerchantPricingPage() {
 
     void load()
     return () => controller.abort()
-  }, [date, period])
+  }, [date, isPeriodValid, period])
 
   const downloadReport = async (
     format: 'csv' | 'pdf',
@@ -149,7 +204,7 @@ export default function MerchantPricingPage() {
       : `merchant-pricing-history.${format}`
     anchor.click()
     URL.revokeObjectURL(url)
-    setToast(`${format.toUpperCase()} report downloaded`)
+    showToast(`${format.toUpperCase()} report downloaded`)
   }
 
   if (date) {
@@ -221,7 +276,7 @@ export default function MerchantPricingPage() {
                 </tr>
               </thead>
               <tbody>
-                {day.charges.map((charge) => (
+                {day.charges.length > 0 ? day.charges.map((charge) => (
                   <tr key={charge.trackingNumber}>
                     <td>{charge.trackingNumber}</td>
                     <td>{charge.orderRef}</td>
@@ -231,25 +286,25 @@ export default function MerchantPricingPage() {
                     <td>{charge.adjustments.toFixed(2)}</td>
                     <td>{charge.total.toFixed(2)}</td>
                   </tr>
-                ))}
+                )) : (
+                  <tr>
+                    <td className={styles.emptyState} colSpan={7}>No deliveries were recorded for this day.</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-          <footer className={styles.breakdownFooter}>
-            <span><strong>Daily total</strong></span>
-            <strong>{formatLkr(day.total)}</strong>
-          </footer>
         </section>
 
         <div className={styles.infoCard}>
-          <div className={styles.infoMain}>
+          <div className={`${styles.infoMain} ${styles.breakdownInfoMain}`}>
             <span className={styles.infoIcon}><RefreshCw size={14} /></span>
             <div>
               <strong>Totals may change until the end of the day</strong>
               <span>Report values are based on recorded delivery charges.</span>
             </div>
           </div>
-          <button type="button" className={styles.textButton} onClick={() => setToast('Support request opened')}>
+          <button type="button" className={styles.textButton} onClick={() => showToast('Support request opened')}>
             Contact support
           </button>
         </div>
@@ -291,15 +346,100 @@ export default function MerchantPricingPage() {
             <h2>Daily cost history</h2>
             <p>Grouped by charge date · Sri Lanka time</p>
           </div>
-          <label className={styles.periodSelect}>
-            <CalendarDays size={13} />
-            <select value={periodDays} onChange={(event) => setPeriodDays(Number(event.target.value))}>
-              <option value={7}>Last 7 days</option>
-              <option value={14}>Last 14 days</option>
-              <option value={21}>Last 21 days</option>
-            </select>
-            <ChevronDown size={12} />
-          </label>
+          <div className={styles.rangeControls}>
+            <label className={styles.periodSelect}>
+              <CalendarDays size={13} />
+              <select
+                value={customRange ? 'custom' : periodDays}
+                onChange={(event) => {
+                  setPeriodDays(Number(event.target.value))
+                  setCustomRange(null)
+                }}
+              >
+                {customRange && <option value="custom" disabled>Custom range</option>}
+                <option value={7}>Last 7 days</option>
+                <option value={14}>Last 14 days</option>
+                <option value={21}>Last 21 days</option>
+              </select>
+              <ChevronDown size={12} />
+            </label>
+            <div className={styles.dateRangePicker} ref={dateRangePickerRef}>
+              <button
+                type="button"
+                className={styles.dateRangeTrigger}
+                aria-haspopup="dialog"
+                aria-expanded={isRangeOpen}
+                onClick={() => {
+                  if (isRangeOpen) {
+                    setIsRangeOpen(false)
+                    return
+                  }
+                  setRangeDraft(customRange ?? { from: '', to: '' })
+                  setIsRangeOpen(true)
+                }}
+              >
+                <CalendarDays size={13} />
+                <span>{customRange ? formatDateRange(customRange) : 'Select date range'}</span>
+                <ChevronDown size={12} />
+              </button>
+              {isRangeOpen && (
+                <div className={styles.dateRangePopover} role="dialog" aria-label="Select date range">
+                  <label className={styles.dateRangeField}>
+                    <span>From</span>
+                    <input
+                      type="date"
+                      value={rangeDraft.from}
+                      max={getUtcDateOffset(0)}
+                      onChange={(event) => {
+                        const from = event.target.value
+                        setRangeDraft((current) => ({
+                          from,
+                          to: from && current.to && current.to < from ? from : current.to,
+                        }))
+                      }}
+                    />
+                  </label>
+                  <label className={styles.dateRangeField}>
+                    <span>To</span>
+                    <input
+                      type="date"
+                      value={rangeDraft.to}
+                      min={rangeDraft.from || undefined}
+                      max={getUtcDateOffset(0)}
+                      onChange={(event) => setRangeDraft((current) => ({
+                        ...current,
+                        to: event.target.value,
+                      }))}
+                    />
+                  </label>
+                  <div className={styles.dateRangeActions}>
+                    <button
+                      type="button"
+                      className={styles.outlineButton}
+                      onClick={() => {
+                        setCustomRange(null)
+                        setRangeDraft({ from: '', to: '' })
+                        setIsRangeOpen(false)
+                      }}
+                    >
+                      Clear
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.primaryButton}
+                      disabled={!isRangeDraftValid}
+                      onClick={() => {
+                        setCustomRange(rangeDraft)
+                        setIsRangeOpen(false)
+                      }}
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className={styles.tableScroller}>
@@ -353,23 +493,18 @@ export default function MerchantPricingPage() {
           </table>
         </div>
 
-        <footer className={styles.historyFooter}>
-          <span>Selected period</span>
-          <span><strong>{summary?.period.deliveries ?? 0} deliveries</strong></span>
-          <strong>{formatLkr(summary?.period.total ?? 0)}</strong>
-        </footer>
       </section>
 
       <section className={styles.infoCard}>
-        <div className={styles.infoMain}>
+        <div className={`${styles.infoMain} ${styles.historyInfoMain}`}>
           <span className={styles.infoIcon}><FileText size={15} /></span>
-          <div>
+          <div className={styles.historyInfoContent}>
             <strong>What's in each report?</strong>
             <span>Tracking number, order reference, charge date, delivery fee, adjustments and daily totals.</span>
+            <span>Today's report includes charges recorded so far.</span>
           </div>
         </div>
-        <span>Today's report includes charges recorded so far.</span>
-        <button type="button" className={styles.downloadLink} onClick={() => void downloadReport('csv')}>
+        <button type="button" className={styles.downloadLink} disabled={!isPeriodValid} onClick={() => void downloadReport('csv')}>
           <Download size={12} />Download period CSV
         </button>
       </section>

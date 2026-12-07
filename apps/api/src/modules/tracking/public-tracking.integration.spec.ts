@@ -23,6 +23,7 @@ import { ParcelsService } from '../parcels/parcels.service.js';
 import { UsersService } from '../users/users.service.js';
 import { PUBLIC_TRACKING_PER_ADDRESS_LIMIT } from './guards/public-tracking-rate-limit.guard.js';
 import { TrackingModule } from './tracking.module.js';
+import { BuyerTrackingLinkService } from './services/buyer-tracking-link.service.js';
 
 const SECRET = 'public-tracking-test-secret-at-least-32-bytes';
 const TOKEN = 'SD-0123456789ABCDEFFEDCBA9876543210';
@@ -34,6 +35,7 @@ const UPDATED = new Date('2026-01-01T03:00:00.000Z');
 describe('Public tracking HTTP integration (isolated persistence)', () => {
   let app: INestApplication<App>;
   let jwt: JwtService;
+  let buyerTrackingLinks: BuyerTrackingLinkService;
   let findUnique: jest.Mock;
   let listForCustomerTracking: jest.Mock;
   let findById: jest.Mock;
@@ -42,7 +44,7 @@ describe('Public tracking HTTP integration (isolated persistence)', () => {
     // Deliberately overpopulated to catch leaks even if a reader returns more
     // than its SELECT contract. These records exist only in isolated tests.
     return {
-      id: 'private-parcel-id',
+      id: 'c4b38f60-d2f6-4f34-919f-92b5a5c42e4c',
       customerId: 'private-customer-id',
       trackingNumber: TOKEN,
       status,
@@ -50,11 +52,14 @@ describe('Public tracking HTTP integration (isolated persistence)', () => {
       updatedAt: UPDATED,
       senderName: 'PRIVATE_SENDER',
       senderAddress: 'PRIVATE_PICKUP_ADDRESS',
-      recipientName: 'PRIVATE_RECIPIENT',
-      recipientAddress: 'PRIVATE_DESTINATION_ADDRESS',
+      recipientName: 'Buyer Name',
+      recipientAddress: 'Buyer Delivery Address',
       recipientPhone: 'PRIVATE_PHONE',
       email: 'PRIVATE_EMAIL@example.test',
       costLkr: 999,
+      packageSize: 'MEDIUM',
+      weightKg: 0.65,
+      merchantOrder: { reference: 'GL-45' },
       failureReason: 'PRIVATE_FAILURE_REASON',
       statusHistory: [
         {
@@ -127,6 +132,7 @@ describe('Public tracking HTTP integration (isolated persistence)', () => {
       .useValue({ parcel: { findUnique } })
       .compile();
     jwt = module.get(JwtService);
+    buyerTrackingLinks = module.get(BuyerTrackingLinkService);
     app = module.createNestApplication();
     app.useLogger(false);
     app.setGlobalPrefix('api/v1');
@@ -156,20 +162,26 @@ describe('Public tracking HTTP integration (isolated persistence)', () => {
     expect(response.headers['referrer-policy']).toBe('no-referrer');
   }
 
-  it('returns only allowlisted status and real event dates to anonymous visitors', async () => {
+  it('returns allowlisted buyer details, status, and real event dates to anonymous visitors', async () => {
     const response = await get().expect(200);
     expect(response.body as unknown).toEqual({
       trackingNumber: TOKEN,
       status: 'IN_TRANSIT',
       updatedAt: UPDATED.toISOString(),
+      orderRef: 'GL-45',
+      recipientName: 'Buyer Name',
+      destination: 'Buyer Delivery Address',
+      packageSize: 'MEDIUM',
+      weightKg: 0.65,
       history: [
         { status: 'PENDING', occurredAt: BOOKED.toISOString() },
         { status: 'ASSIGNED', occurredAt: ASSIGNED.toISOString() },
         { status: 'IN_TRANSIT', occurredAt: UPDATED.toISOString() },
       ],
     });
+
     expect(response.text).not.toMatch(
-      /PRIVATE_|private-|customerId|costLkr|sender|recipient|email|note|proof|actor|location|Address/,
+      /PRIVATE_|private-|customerId|costLkr|sender|recipientPhone|email|note|proof|actor|location|senderAddress|recipientAddress|failureReason|deliveredProof/,
     );
     expectPrivacyHeaders(response);
     expect(listForCustomerTracking).not.toHaveBeenCalled();
@@ -180,6 +192,11 @@ describe('Public tracking HTTP integration (isolated persistence)', () => {
         trackingNumber: true,
         status: true,
         updatedAt: true,
+        recipientName: true,
+        recipientAddress: true,
+        packageSize: true,
+        weightKg: true,
+        merchantOrder: { select: { reference: true } },
         statusHistory: {
           select: { status: true, createdAt: true },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -190,6 +207,41 @@ describe('Public tracking HTTP integration (isolated persistence)', () => {
         },
       },
     });
+  });
+
+  it('loads one anonymous buyer view through a signed share link', async () => {
+    const token = buyerTrackingLinks.createToken(
+      'c4b38f60-d2f6-4f34-919f-92b5a5c42e4c',
+      'GL-45',
+    );
+    const response = await request(app.getHttpServer())
+      .get(`/api/v1/tracking/share/${token}`)
+      .expect(200);
+
+    expect(response.body as unknown).toMatchObject({
+      orderRef: 'GL-45',
+      recipientName: 'Buyer Name',
+      destination: 'Buyer Delivery Address',
+      packageSize: 'MEDIUM',
+      weightKg: 0.65,
+    });
+    expect(response.text).not.toMatch(
+      /PRIVATE_|costLkr|sender|recipientPhone|failureReason|proof|note/,
+    );
+    expect(response.body).not.toHaveProperty('trackingNumber');
+    expectPrivacyHeaders(response);
+    expect(findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'c4b38f60-d2f6-4f34-919f-92b5a5c42e4c' },
+      }),
+    );
+  });
+
+  it('returns 404 for an invalid buyer share token', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/tracking/share/invalid-token')
+      .expect(404);
+    expect(findUnique).not.toHaveBeenCalled();
   });
 
   it('remains public with invalid cookies, invalid bearer tokens, and a valid session', async () => {
@@ -246,6 +298,11 @@ describe('Public tracking HTTP integration (isolated persistence)', () => {
         trackingNumber: TOKEN,
         status,
         updatedAt: UPDATED.toISOString(),
+        orderRef: 'GL-45',
+        recipientName: 'Buyer Name',
+        destination: 'Buyer Delivery Address',
+        packageSize: 'MEDIUM',
+        weightKg: 0.65,
         history: [{ status, occurredAt: BOOKED.toISOString() }],
       });
     },

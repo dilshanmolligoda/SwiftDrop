@@ -10,12 +10,16 @@ import {
   Home,
   MapPin,
   PackageCheck,
-  Search,
   X,
 } from 'lucide-react'
 import { apiRequest } from '../../../api/client'
 import { env } from '../../../lib/env'
 import { MerchantSidebar } from '../components/MerchantSidebar'
+import {
+  MERCHANT_ORDER_STATUS_LABELS,
+  type MerchantOrderStatus,
+} from '../order-status'
+import { useMerchantToast } from '../useMerchantToast'
 import styles from './MerchantDashboard.module.css'
 
 interface AuthenticatedUser {
@@ -25,14 +29,6 @@ interface AuthenticatedUser {
   role: 'CUSTOMER' | 'MERCHANT' | 'COURIER' | 'DISPATCHER' | 'ADMIN'
   approvalStatus: 'PENDING' | 'APPROVED' | 'REJECTED'
 }
-
-type MerchantOrderStatus =
-  | 'AWAITING_PICKUP'
-  | 'OUT_FOR_DELIVERY'
-  | 'IN_TRANSIT'
-  | 'PICKED_UP'
-  | 'DELIVERY_FAILED'
-  | 'DELIVERED'
 
 interface MerchantOrder {
   id: string
@@ -53,24 +49,6 @@ interface MerchantDashboardResponse {
     needsAttention: number
   }
   recentOrders: MerchantOrder[]
-}
-
-interface MerchantOrdersPage {
-  data: MerchantOrder[]
-  page: number
-  pageSize: number
-  total: number
-}
-
-type StatusFilter = 'ALL' | MerchantOrderStatus
-
-const statusLabels: Record<MerchantOrderStatus, string> = {
-  AWAITING_PICKUP: 'Awaiting pickup',
-  OUT_FOR_DELIVERY: 'Out for delivery',
-  IN_TRANSIT: 'In transit',
-  PICKED_UP: 'Picked up',
-  DELIVERY_FAILED: 'Delivery failed',
-  DELIVERED: 'Delivered',
 }
 
 const statusClasses: Record<MerchantOrderStatus, string> = {
@@ -114,9 +92,7 @@ export default function MerchantDashboard() {
   const [retryCount, setRetryCount] = useState(0)
   const [dashboardData, setDashboardData] = useState<MerchantDashboardResponse | null>(null)
   const [orders, setOrders] = useState<MerchantOrder[]>([])
-  const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
-  const [toast, setToast] = useState<string | null>(null)
+  const { toast, showToast, dismissToast } = useMerchantToast()
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false)
 
@@ -186,22 +162,7 @@ export default function MerchantDashboard() {
         if (controller.signal.aborted) return
 
         setDashboardData(dashboard)
-        const hasFilters = searchQuery.trim().length > 0 || statusFilter !== 'ALL'
-        if (!hasFilters) {
-          setOrders(dashboard.recentOrders)
-          return
-        }
-
-        const filtered = await apiRequest<MerchantOrdersPage>('/merchant/orders', {
-          query: {
-            search: searchQuery.trim() || undefined,
-            status: statusFilter === 'ALL' ? undefined : statusFilter,
-            page: 1,
-            pageSize: 6,
-          },
-          signal: controller.signal,
-        })
-        if (!controller.signal.aborted) setOrders(filtered.data)
+        setOrders(dashboard.recentOrders)
       } catch (error: unknown) {
         if (controller.signal.aborted) return
         setLoadError(error instanceof Error ? error.message : 'Unable to load your merchant dashboard.')
@@ -210,13 +171,12 @@ export default function MerchantDashboard() {
 
     void loadDashboard()
     return () => controller.abort()
-  }, [searchQuery, statusFilter, user])
+  }, [user])
 
-  const filteredOrders = useMemo(
+  const recentOrders = useMemo(
     () =>
-      orders.map((order) => ({
+      orders.slice(0, 3).map((order) => ({
         ...order,
-        statusLabel: statusLabels[order.status],
         statusClass: statusClasses[order.status],
         updated: formatUpdatedAt(order.updatedAt),
       })),
@@ -266,7 +226,7 @@ export default function MerchantDashboard() {
       return
     }
 
-    setToast(`${label} will be available when that merchant feature is ready.`)
+    showToast(`${label} will be available when that merchant feature is ready.`)
   }
 
   const handleViewAllOrders = () => {
@@ -397,132 +357,68 @@ export default function MerchantDashboard() {
 
           <section className={styles.ordersCard} id="recent-orders" aria-labelledby="orders-heading">
             <div className={styles.ordersHeader}>
-              <h2 id="orders-heading">Recent orders</h2>
+              <div>
+                <h2 id="orders-heading">Recent orders</h2>
+                {recentOrders.length > 0 && (
+                  <p className={styles.recentOrdersCount}>
+                    Showing {recentOrders.length} recent orders.
+                  </p>
+                )}
+              </div>
               <button type="button" className={styles.viewAllButton} onClick={handleViewAllOrders}>
                 View all orders
                 <ChevronRight size={15} aria-hidden="true" />
               </button>
             </div>
 
-            <div className={styles.filters}>
-              <label className={styles.searchBox}>
-                <Search size={15} aria-hidden="true" />
-                <span className={styles.visuallyHidden}>Search orders</span>
-                <input
-                  type="search"
-                  placeholder="Search order or tracking number"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    className={styles.clearSearch}
-                    aria-label="Clear search"
-                    onClick={() => setSearchQuery('')}
-                  >
-                    <X size={14} aria-hidden="true" />
-                  </button>
-                )}
-              </label>
-
-              <label className={styles.statusSelect}>
-                <span className={styles.visuallyHidden}>Filter by status</span>
-                <select
-                  value={statusFilter}
-                  onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
-                >
-                  <option value="ALL">Status</option>
-                  {Object.keys(statusLabels).map((status) => (
-                    <option key={status} value={status}>
-                      {statusLabels[status as MerchantOrderStatus]}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={14} aria-hidden="true" />
-              </label>
-            </div>
-
-            <div className={styles.tableScroller}>
-              <table className={styles.ordersTable}>
-                <thead>
-                  <tr>
-                    <th scope="col">Order reference</th>
-                    <th scope="col">Tracking number</th>
-                    <th scope="col">Recipient</th>
-                    <th scope="col">Destination</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Updated</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredOrders.map((order) => (
-                    <tr
-                      key={order.reference}
-                      className={styles.orderRow}
-                      tabIndex={0}
-                      onClick={() => navigate(`/merchant/track/${order.trackingNumber}`)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          navigate(`/merchant/track/${order.trackingNumber}`)
-                        }
-                      }}
-                    >
-                      <td>{order.reference}</td>
-                      <td>{order.trackingNumber}</td>
-                      <td className={styles.recipientCell}>{order.recipient}</td>
-                      <td className={styles.destinationCell}>
-                        <span className={styles.mobileLocationIcon}>
-                          <MapPin size={13} aria-hidden="true" />
-                        </span>
-                        {order.destination}
-                      </td>
-                      <td>
-                        <span className={`${styles.statusBadge} ${styles[order.statusClass]}`}>
-                          {order.statusLabel}
-                        </span>
-                      </td>
-                      <td className={styles.updatedCell}>{order.updated}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {filteredOrders.length === 0 ? (
-              <div className={styles.emptyState}>
-                <Search size={20} aria-hidden="true" />
-                <strong>No matching orders</strong>
-                <span>Try a different search or status filter.</span>
+            <div className={styles.recentOrderList}>
+              {recentOrders.map((order) => (
                 <button
+                  key={order.reference}
                   type="button"
-                  className={styles.textButton}
-                  onClick={() => {
-                    setSearchQuery('')
-                    setStatusFilter('ALL')
-                  }}
+                  className={styles.recentOrderCard}
+                  onClick={() => navigate(`/merchant/track/${order.trackingNumber}`)}
                 >
-                  Clear filters
+                  <span className={styles.recentOrderIcon}>
+                    <Box size={18} aria-hidden="true" />
+                  </span>
+                  <span className={styles.recentOrderBody}>
+                    <span className={styles.recentOrderHeading}>
+                      <strong>{order.reference}</strong>
+                      <span>{order.trackingNumber}</span>
+                    </span>
+                    <span className={styles.recentOrderRecipient}>{order.recipient}</span>
+                    <span className={styles.recentOrderDestination}>
+                      <MapPin size={13} aria-hidden="true" />
+                      {order.destination}
+                    </span>
+                  </span>
+                  <span className={styles.recentOrderMeta}>
+                    <span className={`${styles.statusBadge} ${styles[order.statusClass]}`}>
+                      {MERCHANT_ORDER_STATUS_LABELS[order.status]}
+                    </span>
+                    <time dateTime={order.updatedAt}>Updated {order.updated}</time>
+                  </span>
+                  <ChevronRight className={styles.recentOrderArrow} size={16} aria-hidden="true" />
                 </button>
+              ))}
+            </div>
+
+            {recentOrders.length === 0 && (
+              <div className={styles.emptyState}>
+                <PackageCheck size={20} aria-hidden="true" />
+                <strong>No recent orders</strong>
+                <span>Recent orders will appear here when available.</span>
               </div>
-            ) : (
-              <p className={styles.tableFootnote}>
-                Showing {filteredOrders.length} recent orders.
-              </p>
             )}
           </section>
-
-          <p className={styles.demoNote}>
-            <PackageCheck size={14} aria-hidden="true" />
-            Recent orders and delivery metrics are loaded from the merchant dashboard API.
-          </p>
         </div>
       </main>
 
       {toast && (
         <div className={styles.toast} role="status">
           <span>{toast}</span>
-          <button type="button" aria-label="Dismiss message" onClick={() => setToast(null)}>
+          <button type="button" aria-label="Dismiss message" onClick={dismissToast}>
             <X size={15} aria-hidden="true" />
           </button>
         </div>
