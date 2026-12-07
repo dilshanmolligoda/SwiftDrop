@@ -210,12 +210,12 @@ test('a late failed acknowledgement cannot replace a newer successful subscripti
 })
 
 for (const code of ['UNAUTHENTICATED', 'NOT_FOUND', 'TOO_MANY_SUBSCRIPTIONS']) {
-  test(`subscription rejection ${code} stays off and does not trigger a read`, async () => {
+  test(`subscription rejection ${code} reports unavailable and does not trigger a read`, async () => {
     const socket = socketFixture(), view = mount(socket)
     socket.requests[0].resolve({ ok: false, code })
     await settle()
     socket.send(RealtimeServerEvent.PARCEL_UPDATED, update())
-    assert.equal(view.state, 'off')
+    assert.equal(view.state, 'unavailable')
     assert.deepEqual(view.changes, [])
     view.unmount()
   })

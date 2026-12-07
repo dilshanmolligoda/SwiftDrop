@@ -11,7 +11,7 @@ import {
 } from '@swiftdrop/contracts'
 import { acquireSocket, releaseSocket } from './realtimeClient'
 
-export type RealtimeState = 'off' | 'connecting' | 'live' | 'reconnecting'
+export type RealtimeState = 'off' | 'connecting' | 'live' | 'reconnecting' | 'unavailable'
 
 export type ParcelUpdate = RealtimeParcelUpdateV1 | PublicRealtimeParcelUpdateV1
 
@@ -84,7 +84,7 @@ export function useParcelRealtime({ subscription, onChange }: UseParcelRealtimeO
         .then((ack: RealtimeAck) => {
           if (!active || currentAttempt !== attempt || !socket.connected) return
           subscribed = ack?.ok === true
-          setState(subscribed ? 'live' : 'off')
+          setState(subscribed ? 'live' : 'unavailable')
           // Joining the room first closes both the initial REST-to-subscribe
           // gap and reconnect gaps. The page coordinates overlapping REST reads.
           if (subscribed) onChangeRef.current(null)
