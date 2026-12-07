@@ -52,6 +52,66 @@ describe('MerchantSettingsService', () => {
     service = module.get<MerchantSettingsService>(MerchantSettingsService);
   });
 
+  describe('getSettings', () => {
+    const user = {
+      id: 'merchant-1',
+      email: 'shop@example.com',
+      fullName: 'Shop Owner',
+      phoneNumber: null,
+      approvalStatus: 'APPROVED',
+      twoFactorEnabled: false,
+      googleSubject: null,
+      deliveryStatusNotifications: true,
+      failedDeliveryNotifications: true,
+      storeConnectionNotifications: false,
+      language: 'English',
+      timeZone: 'Asia/Colombo (UTC+05:30)',
+    };
+
+    it('returns the business profile when there is one', async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        ...user,
+        merchantProfile: {
+          businessName: 'Lanka Gadgets',
+          registrationNumber: 'PV-1',
+          businessAddress: '12 Galle Road',
+          website: null,
+          businessType: 'Retail',
+        },
+      });
+
+      const result = await service.getSettings('merchant-1');
+
+      expect(result.approved).toBe(true);
+      expect(result.businessProfile).toMatchObject({
+        businessName: 'Lanka Gadgets',
+        approved: true,
+      });
+    });
+
+    it('still returns the account settings when there is no business profile', async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        ...user,
+        merchantProfile: null,
+      });
+
+      const result = await service.getSettings('merchant-1');
+
+      expect(result.businessProfile).toBeNull();
+      expect(result.approved).toBe(true);
+      expect(result.contactDetails.emailAddress).toBe('shop@example.com');
+      expect(result.notifications.storeConnectionIssues).toBe(false);
+    });
+
+    it('throws NotFoundException if the merchant does not exist', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+
+      await expect(service.getSettings('missing')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
   describe('notifyApiKeyUpdated (Scenario 27)', () => {
     const merchantUser = {
       id: 'merchant-user-id',
