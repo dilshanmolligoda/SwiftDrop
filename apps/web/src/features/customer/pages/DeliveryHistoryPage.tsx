@@ -172,6 +172,13 @@ function DeliveryHistoryContent({ onAccessError }: { onAccessError: (error: unkn
         <div className="customer-deliveries-table-scroll" role="region" aria-label="Delivery table; scroll horizontally on smaller screens" tabIndex={0}>
           <table id="customer-deliveries-table" className="customer-deliveries-table">
             <caption className="customer-deliveries-sr-only">Your {filter === 'all' ? '' : `${filter} `}deliveries, filtered by tracking number. Created dates use Sri Lanka time.</caption>
+            <colgroup>
+              <col className="customer-deliveries-column--tracking" />
+              <col className="customer-deliveries-column--destination" />
+              <col className="customer-deliveries-column--created" />
+              <col className="customer-deliveries-column--status" />
+              <col className="customer-deliveries-column--actions" />
+            </colgroup>
             <thead>
               <tr>
                 {['Tracking Number', 'Destination', 'Created', 'Status', 'Actions'].map((label) => (

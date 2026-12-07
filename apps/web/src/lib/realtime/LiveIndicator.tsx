@@ -4,12 +4,14 @@ const LABELS: Record<Exclude<RealtimeState, 'off'>, string> = {
   connecting: 'Connecting…',
   live: 'Live',
   reconnecting: 'Reconnecting…',
+  unavailable: 'Live updates unavailable',
 }
 
 const COLORS: Record<Exclude<RealtimeState, 'off'>, string> = {
   connecting: '#9ca3af',
   live: '#16a34a',
   reconnecting: '#d97706',
+  unavailable: '#b91c1c',
 }
 
 /** Small "Live" badge. Renders nothing when live updates are off. */
