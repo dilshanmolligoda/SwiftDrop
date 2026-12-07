@@ -11,6 +11,9 @@
   --sd-assistant-bg: #ffffff;
   --sd-assistant-surface: #f8fafc;
 
+  /* index.css sets `color-scheme: light dark`; without this, browsers in dark
+     mode draw the input box dark. The widget is always light, like the portals. */
+  color-scheme: light;
   position: fixed;
   right: 24px;
   bottom: 24px;
@@ -270,14 +273,26 @@
   max-height: 110px;
   min-height: 40px;
   padding: 10px 12px;
-  border: 1px solid var(--sd-assistant-border);
+  border: 1px solid #cbd5e1;
   border-radius: 10px;
+  background: #ffffff;
   color: var(--sd-assistant-text);
+  caret-color: var(--sd-assistant-brand);
   font: inherit;
   font-size: 13px;
   line-height: 1.4;
   resize: none;
   field-sizing: content;
+}
+
+.sd-assistant__input::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.sd-assistant__input:disabled {
+  background: #f1f5f9;
+  color: var(--sd-assistant-muted);
 }
 
 .sd-assistant__input:focus {
